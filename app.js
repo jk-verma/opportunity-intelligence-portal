@@ -66,21 +66,23 @@ function render(){
  const root=$('categories');root.replaceChildren();
  if(!rows.length){root.append(el('p','No listings match the current filters, or the discovery snapshot has not been published.','empty'));return;}
  const table=el('table',undefined,'opportunity-table'),head=el('thead'),header=el('tr');
- for(const name of ['#','Institution / position','Category','Location','Published','Last date','Eligibility / experience','Pay','Source status','Official advertisement'])header.append(el('th',name));
+ for(const name of ['Institution / position','Eligibility / experience','Pay','Last date','Official advertisement'])header.append(el('th',name));
  head.append(header);table.append(head);
  const body=el('tbody');
  for(const [index,o] of rows.entries()){
-  const tr=el('tr');tr.append(el('td',index+1));
+  const tr=el('tr');
   const title=el('td');title.append(el('strong',o.title||'Untitled advertisement'));
   if(o.organizations?.name)title.append(el('div',o.organizations.name,'table-sub'));
+  title.append(el('div',[categoryNames[o.category]||o.category,o.location].filter(Boolean).join(' · '),'table-sub'));
   if(o.description){const details=el('details');details.append(el('summary','Details'),el('p',o.description));title.append(details);}
-  tr.append(title,el('td',categoryNames[o.category]||o.category||'Not specified'),el('td',o.location||'Not specified'),el('td',o.published_at||'Not specified'),el('td',o.deadline_at?new Date(o.deadline_at).toLocaleDateString():'Not specified'));
+  tr.append(title);
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
   if(o.experience_required)eligibility.append(el('div','Experience: '+o.experience_required,'table-sub'));
   if(o.eligibility&&o.qualifications)eligibility.append(el('div',o.qualifications,'table-sub'));
-  tr.append(eligibility,el('td',o.pay_details||'See advertisement'),el('td',o.status==='verified'?'Verified':'Unverified'));
+  tr.append(eligibility,el('td',o.pay_details||'See advertisement'),el('td',o.deadline_at?new Date(o.deadline_at).toLocaleDateString():'Not specified'));
   const source=el('td'),url=safeUrl(o.official_url);
   if(url){const link=el('a','View notice');link.href=url;link.target='_blank';link.rel='noopener noreferrer';source.append(link);}else source.textContent='Unavailable';
+  if(o.status!=='verified')source.append(el('div','Unverified','table-sub'));
   tr.append(source);body.append(tr);
  }
  table.append(body);root.append(table);
