@@ -88,4 +88,11 @@ function render(){
  table.append(body);root.append(table);
 }
 for(const id of ['search','category','deadline','sort'])$(id).addEventListener(id==='search'?'input':'change',render);
+const refresh=$('refresh-results');
+if(refresh){refresh.addEventListener('click',async()=>{
+ const launch=confirm('Run a fresh discovery scan? Open GitHub Actions and select Run workflow (GitHub sign-in required). Cancel to reload already collected results only.');
+ if(launch)window.open('https://github.com/jk-verma/opportunity-intelligence-portal/actions/workflows/collect.yml','_blank','noopener,noreferrer');
+ refresh.disabled=true;try{await load();}finally{refresh.disabled=false;}
+ });}
+window.addEventListener('focus',()=>{load().catch(()=>{});});
 load().catch(e=>{$('status').textContent='Unable to initialize listings: '+e.message;});
