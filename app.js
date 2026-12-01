@@ -66,7 +66,7 @@ function render(){
  const root=$('categories');root.replaceChildren();
  if(!rows.length){root.append(el('p','No listings match the current filters, or the discovery snapshot has not been published.','empty'));return;}
  const table=el('table',undefined,'opportunity-table'),head=el('thead'),header=el('tr');
- for(const name of ['Institution / position','Eligibility / experience','Pay','Last date','Official advertisement'])header.append(el('th',name));
+ for(const name of ['Institution / position','Eligibility / experience','Pay','Last date / deadline','Official advertisement'])header.append(el('th',name));
  head.append(header);table.append(head);
  const body=el('tbody');
  for(const [index,o] of rows.entries()){
@@ -79,7 +79,7 @@ function render(){
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
   if(o.experience_required)eligibility.append(el('div','Experience: '+o.experience_required,'table-sub'));
   if(o.eligibility&&o.qualifications)eligibility.append(el('div',o.qualifications,'table-sub'));
-  tr.append(eligibility,el('td',o.pay_details||'See advertisement'),el('td',o.deadline_at?new Date(o.deadline_at).toLocaleDateString():'Not specified'));
+  tr.append(eligibility,el('td',o.pay_details||'See advertisement'),el('td',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(dateOf(o.deadline_at)):'Check notice'));
   const source=el('td'),url=safeUrl(o.official_url);
   if(url){const link=el('a','View notice');link.href=url;link.target='_blank';link.rel='noopener noreferrer';source.append(link);}else source.textContent='Unavailable';
   if(o.status!=='verified')source.append(el('div','Unverified','table-sub'));
