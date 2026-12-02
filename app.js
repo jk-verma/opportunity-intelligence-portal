@@ -70,6 +70,7 @@ function personalSelect(o,values,value,handler,label){const select=el('select');
 function render(){
  const q=$('search').value.trim().toLowerCase(),cat=$('category').value,deadline=$('deadline').value,sort=$('sort').value;
  const view=$('application-view').value;
+ for(const tab of document.querySelectorAll('[data-record-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.recordView===view));
  const all=new Map(uniqueListings().map(o=>[canonicalNotice(o.official_url),o]));
  for(const [key,r] of Object.entries(personal))if(r.snapshot&&!all.has(key))all.set(key,r.snapshot);
  let rows=[...all.values()].filter(o=>{
@@ -87,32 +88,31 @@ function render(){
   if(deadline==='soon'&&(days===null||days<0||days>14))return false;
   return true;
  });
- rows.sort((a,b)=>sort==='title'?String(a.title).localeCompare(String(b.title)):sort==='deadline'?(dateOf(a.deadline_at)?.getTime()??Infinity)-(dateOf(b.deadline_at)?.getTime()??Infinity):(dateOf(b.published_at)?.getTime()??0)-(dateOf(a.published_at)?.getTime()??0));
+ rows.sort((a,b)=>sort==='organization'?organization(a).localeCompare(organization(b)):sort==='title'?String(a.title).localeCompare(String(b.title)):sort==='deadline'?(dateOf(a.deadline_at)?.getTime()??Infinity)-(dateOf(b.deadline_at)?.getTime()??Infinity):(dateOf(b.published_at)?.getTime()??0)-(dateOf(a.published_at)?.getTime()??0));
  $('results-summary').textContent=rows.length+' relevant listings · focused on IT, AI, analytics, scientific deputation and policy advisory roles';
  const root=$('categories');root.replaceChildren();
  if(!rows.length){root.append(el('p','No listings match the current filters, or the discovery snapshot has not been published.','empty'));return;}
  const table=el('table',undefined,'opportunity-table'),head=el('thead'),header=el('tr');
- for(const name of ['Institution / position','Eligibility / experience','Pay','Last date / deadline','Official advertisement','Action'])header.append(el('th',name));
+ for(const name of ['Institution / position','Eligibility / experience','Pay','Last date / deadline','Application status',''])header.append(el('th',name));
  head.append(header);table.append(head);
  const body=el('tbody');
  for(const [index,o] of rows.entries()){
   const tr=el('tr');
-  const title=el('td');title.append(el('strong',organization(o)),el('div',o.title||'Untitled advertisement'));
-  title.append(el('div',[categoryNames[o.category]||o.category,isSRD(o)?'SRD':null,o.location].filter(Boolean).join(' · '),'table-sub'));
+  const title=el('td');title.append(el('strong',organization(o)));const url=safeUrl(o.official_url),position=el(url?'a':'div',o.title||'Untitled advertisement','position-link');if(url){position.href=url;position.target='_blank';position.rel='noopener noreferrer';position.title='Open official advertisement';}title.append(position);
+  title.append(el('div',[categoryNames[o.category]||o.category,isSRD(o)?'SRD':null,o.location,o.status!=='verified'?'Unverified':null].filter(Boolean).join(' · '),'table-sub'));
   if(o.description){const details=el('details');details.append(el('summary','Details'),el('p',o.description));title.append(details);}
   tr.append(title);
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
   if(o.experience_required)eligibility.append(el('div','Experience: '+o.experience_required,'table-sub'));
   if(o.eligibility&&o.qualifications)eligibility.append(el('div',o.qualifications,'table-sub'));
-  const due=el('td');const ns=noticeState(o);due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':'Check notice'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed')due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
-  const source=el('td'),url=safeUrl(o.official_url);
-  if(url){const link=el('a','View notice');link.href=url;link.target='_blank';link.rel='noopener noreferrer';source.append(link);}else source.textContent='Unavailable';
-  if(o.status!=='verified')source.append(el('div','Unverified','table-sub'));
-  const action=el('td'),r=record(o);action.append(personalSelect(o,[['not-applied','Not applied'],['applied','Applied'],['skipped','Skipped']],r.application||'not-applied',v=>saveRecord(o,{application:v}),'Application status'));const remove=el('button',r.removed?'Restore':'Remove');remove.type='button';remove.disabled=!r.removed&&r.application==='applied';remove.addEventListener('click',()=>saveRecord(o,{removed:!r.removed}));action.append(remove);tr.append(source,action);body.append(tr);
+  const due=el('td');const ns=noticeState(o);due.className='due-'+ns;due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':'Check notice'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed')due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
+  
+  const action=el('td'),r=record(o);action.append(personalSelect(o,[['not-applied','Not applied'],['applied','Applied'],['skipped','Skipped']],r.application||'not-applied',v=>saveRecord(o,{application:v}),'Application status'));const remove=el('button',r.removed?'↶':'×','remove-record');remove.title=r.removed?'Restore record':'Remove record';remove.setAttribute('aria-label',remove.title);remove.type='button';remove.disabled=!r.removed&&r.application==='applied';remove.addEventListener('click',()=>saveRecord(o,{removed:!r.removed}));const removeCell=el('td');removeCell.append(remove);tr.append(action,removeCell);body.append(tr);
  }
  table.append(body);root.append(table);
 }
 for(const id of ['search','category','deadline','sort','application-view'])$(id).addEventListener(id==='search'?'input':'change',render);
+for(const tab of document.querySelectorAll('[data-record-view]'))tab.addEventListener('click',()=>{$('application-view').value=tab.dataset.recordView;$('deadline').value='all';render();});
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
  refresh.disabled=true;
