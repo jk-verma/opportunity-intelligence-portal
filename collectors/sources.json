@@ -491,5 +491,170 @@
       "special recruitment drive",
       "professor"
     ]
+  },
+  {
+    "id": "iim-shillong",
+    "name": "IIM Shillong",
+    "category": "academic",
+    "url": "https://www.iimshillong.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-rohtak",
+    "name": "IIM Rohtak",
+    "category": "academic",
+    "url": "https://www.iimrohtak.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-raipur",
+    "name": "IIM Raipur",
+    "category": "academic",
+    "url": "https://iimraipur.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-trichy",
+    "name": "IIM Tiruchirappalli",
+    "category": "academic",
+    "url": "https://www.iimtrichy.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-kashipur",
+    "name": "IIM Kashipur",
+    "category": "academic",
+    "url": "https://www.iimkashipur.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-amritsar",
+    "name": "IIM Amritsar",
+    "category": "academic",
+    "url": "https://iimamritsar.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-bodhgaya",
+    "name": "IIM Bodh Gaya",
+    "category": "academic",
+    "url": "https://iimbg.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-nagpur",
+    "name": "IIM Nagpur",
+    "category": "academic",
+    "url": "https://www.iimnagpur.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-sambalpur",
+    "name": "IIM Sambalpur",
+    "category": "academic",
+    "url": "https://iimsambalpur.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-sirmaur",
+    "name": "IIM Sirmaur",
+    "category": "academic",
+    "url": "https://www.iimsirmaur.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
+  },
+  {
+    "id": "iim-vizag",
+    "name": "IIM Visakhapatnam",
+    "category": "academic",
+    "url": "https://www.iimv.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "special recruitment",
+      "vacancy"
+    ]
   }
 ]
