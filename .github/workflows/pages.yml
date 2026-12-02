@@ -2,6 +2,10 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [Discover official opportunities]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,9 +22,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v5
+      - name: Prepare public site only
+        run: |
+          mkdir -p _site/collectors
+          cp index.html app.js styles.css config.js pending-opportunities.json _site/
+          cp collectors/sources.json _site/collectors/
+          if [ -f collection-health.json ]; then cp collection-health.json _site/; fi
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
