@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse, urldefrag
 from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
 from pathlib import Path
-from extract import extract, page_lines
+from extract import extract, page_lines, deadline_fields
 from ai_extract import enrich
 from relevance import relevant
 
@@ -141,6 +141,9 @@ def discover(source):
         if candidate:
             found[candidate["official_url"]] = candidate
     candidates = list(found.values())[:40]
+    indian = (urlparse(page).hostname or "").endswith(".in")
+    for item in candidates:
+        item.update(deadline_fields(item["title"], indian))
     # Enrich a small number of same-host HTML notices; never assume PDF contents.
     for item in candidates[:10]:
         url = item["official_url"]
@@ -158,7 +161,7 @@ def discover(source):
                 continue
             else:
                 html=get(url)
-            item.update(extract(html))
+            item.update(extract(html, indian))
             if not relevant(item["title"], item["category"], " ".join(page_lines(html))):
                 item["_irrelevant"]=True
             if os.getenv('OPENAI_API_KEY') or os.getenv('ANTHROPIC_API_KEY'):
@@ -173,7 +176,7 @@ def discover(source):
                 if provider:print(json.dumps({'ai_enrichment_provider':provider,'url':url}))
         except Exception as exc:
             print(f"Could not inspect advertisement detail {url}: {exc}", file=sys.stderr)
-    return [item for item in candidates if not item.pop("_irrelevant",False) and relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility",""))]
+    return [item for item in candidates if not (item.get("deadline_at") and datetime.fromisoformat(item["deadline_at"]) < datetime.now(timezone.utc)) and not item.pop("_irrelevant",False) and relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility",""))]
 
 def api_request(path, method="GET", payload=None, headers=None):
     base = os.environ["SUPABASE_URL"].rstrip("/")
