@@ -14,14 +14,14 @@ class PageText(HTMLParser):
         self.parts=[]
         self.skip=0
     def handle_starttag(self, tag, attrs):
-        if tag in ("script","style","nav","footer"):
+        if tag in ("script","style","nav","footer","header","aside","noscript"):
             self.skip+=1
-        if tag in ("p","li","h1","h2","h3","div","tr","br"):
+        if tag in ("p","li","h1","h2","h3","h4","div","tr","br","dt","dd","td","th"):
             self.parts.append("\n")
     def handle_endtag(self,tag):
-        if tag in ("script","style","nav","footer") and self.skip:
+        if tag in ("script","style","nav","footer","header","aside","noscript") and self.skip:
             self.skip-=1
-        if tag in ("p","li","h1","h2","h3","div","tr"):
+        if tag in ("p","li","h1","h2","h3","h4","div","tr","dt","dd","td","th"):
             self.parts.append("\n")
     def handle_data(self,data):
         if not self.skip:self.parts.append(data)
@@ -39,8 +39,10 @@ def parse_date(value):
     return None
 
 def labeled_value(lines,labels,max_length=360):
-    for line in lines:
+    for i,line in enumerate(lines):
         for label in labels:
+            if line.rstrip(": ").casefold()==label.casefold() and i+1<len(lines) and len(lines[i+1])<=max_length:
+                return lines[i+1]
             m=re.match(r"^"+re.escape(label)+r"\s*[:\-]\s*(.+)$",line,re.I)
             if m and len(m.group(1))<=max_length:return m.group(1).strip()
     return None
@@ -75,14 +77,17 @@ def deadline_fields(text, indian=False):
         return {"description":"Rolling recruitment (explicitly stated in notice)."}
     return {}
 
+def explicitly_closed(html):
+    return bool(re.search(r"\b(?:applications? (?:are|is|have been|has been) closed|application (?:portal|window|process) (?:is|has been) closed|no longer accepting applications|this advertisement (?:is|has been) withdrawn|last date (?:for applications? )?has expired)\b"," ".join(page_lines(html)),re.I))
+
 def extract(html, indian=False):
     lines=page_lines(html)
     data={}
     mappings={
         "eligibility":("Eligibility","Eligibility criteria"),
-        "qualifications":("Qualifications","Essential qualifications","Educational qualification"),
+        "qualifications":("Qualifications","Essential qualifications","Educational qualification","Educational qualifications","Minimum qualifications","Qualification"),
         "experience_required":("Experience required","Minimum experience","Experience"),
-        "pay_details":("Pay scale","Pay level","Salary","Remuneration"),
+        "pay_details":("Pay scale","Pay level","Salary","Remuneration","Pay matrix","Scale of pay","Compensation"),
         "location":("Job location","Place of posting","Location"),
     }
     for field,labels in mappings.items():
