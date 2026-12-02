@@ -91,19 +91,21 @@ DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx")
 ACADEMIC_TEACHING = re.compile(r"\b(professor|faculty|lecturer|teaching|academic associate)\b", re.I)
 ACADEMIC_EXCLUDE = re.compile(r"\b(non[- ]teaching|non[- ]academic|administrative|registrar|librarian|accountant|accounts officer|finance officer|office assistant|clerk|stenographer|driver|security guard|security officer|maintenance|technical assistant|junior engineer|executive assistant|placement officer|staff recruitment)\b", re.I)
 
+SRD = re.compile(r"\b(?:srd|special recruitment(?: drive| advertisement)?|backlog (?:vacancies|posts|recruitment)|reserved category recruitment)\b",re.I)
 def candidate_link(href, label, source):
     """Return a specific advertisement candidate, never a generic career landing page."""
     label = " ".join(label.split())
-    if not 15 <= len(label) <= 220:
+    if not 3 <= len(label) <= 220:
         return None
     lower = label.casefold()
+    srd=bool(SRD.search(label+' '+href.replace('-',' ').replace('_',' ')))
     if re.search(r"interview schedule|announcement of seminar|shortlisted candidates|list of shortlisted|application form|result of recruitment",lower):
         return None
-    if source["category"] == "academic" and (ACADEMIC_EXCLUDE.search(label) or not ACADEMIC_TEACHING.search(label)):
+    if source["category"] == "academic" and (ACADEMIC_EXCLUDE.search(label) or (not ACADEMIC_TEACHING.search(label) and not srd)):
         return None
     if lower in GENERIC_LABELS or lower.startswith(("http://", "https://", "/content/")):
         return None
-    if not any(term in lower for term in source["include"]):
+    if not srd and not any(term in lower for term in source["include"]):
         return None
     url = urldefrag(urljoin(source["url"], href))[0]
     parsed = urlparse(url)
@@ -121,7 +123,7 @@ def candidate_link(href, label, source):
     specific = any(term in lower for term in ROLE_TERMS)
     numbered = bool(re.search(r"\b(?:advt\.?|advertisement|notification|vacancy|tender|rfp|eoi)\s*(?:no\.?|number|#|[:\-])?\s*[a-z0-9/-]*\d", lower))
     doc = path.endswith(DOCUMENT_SUFFIXES)
-    if not (specific or numbered or (doc and any(w in lower for w in ("recruitment", "faculty", "vacancy", "proposal", "fellowship", "award", "tender")))):
+    if not (srd or specific or numbered or (doc and any(w in lower for w in ("recruitment", "faculty", "vacancy", "proposal", "fellowship", "award", "tender")))):
         return None
     return {
         "title": label,
@@ -146,8 +148,8 @@ def discover(source):
     if source.get("follow_recruitment"):
         host=urlparse(page).hostname.removeprefix("www.")
         visited={page.rstrip("/")}
-        for href,label in parser.links:
-            if not re.search(r"faculty|career|recruitment|vacanc|job|special recruitment",label,re.I):
+        for href,label in sorted(parser.links,key=lambda pair:not bool(SRD.search(pair[1]))):
+            if not re.search(r"faculty|career|recruitment|vacanc|job|special recruitment|backlog|\bsrd\b",label,re.I):
                 continue
             sub=urldefrag(urljoin(page,href))[0]
             parsed=urlparse(sub)
@@ -170,7 +172,7 @@ def discover(source):
         title=" ".join(page_lines(heading.group(1)))
         if relevant(title,source["category"]," ".join(page_lines(landing_html))) and not explicitly_closed(landing_html):
             found[page]={"title":title,"category":source["category"],"official_url":page,"status":"pending","source_identifier":source["id"],**landing_fields}
-    candidates = list(found.values())[:40]
+    candidates = sorted(found.values(),key=lambda item:not bool(SRD.search(item["title"]+" "+item["official_url"].replace("-"," "))))[:40]
     indian = (urlparse(page).hostname or "").endswith(".in")
     for item in candidates:
         item.update(deadline_fields(item["title"], indian))
@@ -195,6 +197,11 @@ def discover(source):
                 item['_irrelevant']=True
                 continue
             item.update(extract(html, indian))
+            if SRD.search(item["title"]+" "+url.replace("-"," ")) and source["category"]=="academic" and not ACADEMIC_TEACHING.search(item["title"]):
+                if ACADEMIC_TEACHING.search(" ".join(page_lines(html))):
+                    item["title"]="Faculty recruitment – "+item["title"]
+                else:
+                    item["_irrelevant"]=True
             if not relevant(item["title"], item["category"], " ".join(page_lines(html))):
                 item["_irrelevant"]=True
             if os.getenv('OPENAI_API_KEY') or os.getenv('ANTHROPIC_API_KEY'):
