@@ -17,6 +17,8 @@ from pathlib import Path
 from extract import extract, page_lines, deadline_fields, explicitly_closed
 from ai_extract import enrich
 from relevance import relevant
+from manage_sources import enabled
+SCAN_PARTIAL=set()
 
 USER_AGENT = "OpportunityIntelligencePortal/0.1 (public opportunity discovery; contact via GitHub)"
 ROOT = Path(__file__).resolve().parent
@@ -163,16 +165,24 @@ def discover(source):
     page=source["url"]
     if not permitted(page):
         raise URLError("Source access not permitted or robots.txt unavailable")
+    started=time.monotonic()
+    def budget():
+        if time.monotonic()-started>45:
+            SCAN_PARTIAL.add(source['id'])
+            return False
+        return True
     landing_html=get(page)
+    cached_pages={page:landing_html}
     found={}
     visited=set()
     queue=[(page,landing_html,0)]
     root_host=(urlparse(page).hostname or "").removeprefix("www.").lower()
     indian=root_host.endswith(".in")
-    while queue and len(visited)<10:
+    while queue and len(visited)<10 and budget():
         current,html,depth=queue.pop(0)
         if current.rstrip("/") in visited: continue
         visited.add(current.rstrip("/"))
+        cached_pages[current]=html
         parser=Links()
         parser.feed(html)
         table_states(html,current)
@@ -205,6 +215,7 @@ def discover(source):
         if depth>=2 or not source.get("follow_recruitment"):continue
         links=sorted(parser.links,key=lambda p:(not bool(SRD.search(p[1]+" "+p[0])),not bool(re.search(r"recruitment|vacanc|career|jobs",p[1],re.I))))
         for href,label in links:
+            if not budget():break
             sub=urldefrag(urljoin(current,href))[0]
             parsed=urlparse(sub)
             host=(parsed.hostname or "").removeprefix("www.").lower()
@@ -223,6 +234,7 @@ def discover(source):
         item.update(deadline_fields(item["title"], indian))
     # Enrich a small number of same-host HTML notices; never assume PDF contents.
     for item in candidates[:20]:
+        if not budget():break
         url = item["official_url"]
         try:
             if not permitted(url):
@@ -237,7 +249,7 @@ def discover(source):
             elif urlparse(url).path.lower().endswith(DOCUMENT_SUFFIXES):
                 continue
             else:
-                html=get(url)
+                html=cached_pages.get(url) or get(url)
             if explicitly_closed(html):
                 NOTICE_STATES[url]={"state":"closed","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Explicit closure statement on notice"}
                 item['_irrelevant']=True
@@ -319,7 +331,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Print candidates without writing to Supabase")
     args = ap.parse_args()
-    sources = json.loads((ROOT / "sources.json").read_text())
+    sources = [s for s in json.loads((ROOT / "sources.json").read_text()) if enabled(s)]
     if not args.dry_run and not all(os.getenv(k) for k in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY")):
         sys.exit("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY")
     if not args.dry_run:
@@ -331,6 +343,7 @@ def main():
         health=json.loads(health_path.read_text())
         NOTICE_STATES.update(health.get("notices",{}))
     except (OSError,ValueError):pass
+    health["sources"]={k:v for k,v in health.get("sources",{}).items() if k in {s["id"] for s in sources}}
     health["started_at"]=datetime.now(timezone.utc).isoformat()
     health["completed_at"]=None
     failures = 0
@@ -340,7 +353,7 @@ def main():
             raise ValueError("Unknown category")
         try:
             candidates = discover(source)
-            health["sources"][source["id"]]={"status":"scanned","count":len(candidates),"checked_at":datetime.now(timezone.utc).isoformat()}
+            health["sources"][source["id"]]={"status":"partial" if source["id"] in SCAN_PARTIAL else "scanned","count":len(candidates),"checked_at":datetime.now(timezone.utc).isoformat()}
             print(json.dumps({"source": source["id"], "candidate_count": len(candidates), "candidates": candidates[:5]}))
             if not args.dry_run:
                 inserted = persist(candidates)
@@ -351,7 +364,8 @@ def main():
             health['sources'][source['id']]={'status':'unavailable','count':None,'checked_at':datetime.now(timezone.utc).isoformat()}
             print(f"Source temporarily unavailable: {source['id']}: {exc}", file=sys.stderr)
             if not args.dry_run:
-                record_run(source, "failed", error=f"Source unreachable: {exc}")
+                try:record_run(source, "failed", error=f"Source unreachable: {exc}")
+                except Exception as log_exc:print(f"Logging failed: {log_exc}",file=sys.stderr)
         except Exception as exc:
             # Database, parsing, or unexpected errors still fail the workflow.
             failures += 1

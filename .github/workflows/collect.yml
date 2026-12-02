@@ -6,6 +6,7 @@ on:
       - 'collectors/curated_verified.json'
       - 'collectors/publish_curated.py'
       - 'collectors/sources.json'
+      - 'collectors/manage_sources.py'
       - 'collectors/collect.py'
       - 'collectors/relevance.py'
       - 'collectors/ai_extract.py'

@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 
 from collect import api_request, permitted, Links, USER_AGENT
 from extract import deadline_fields, page_lines, explicitly_closed
+from manage_sources import disabled_url
 
 ROOT=Path(__file__).resolve().parent.parent
 
@@ -34,7 +35,7 @@ def read_notice(url):
 def find_deadline(url,title):
     indian=(urlparse(url).hostname or "").endswith(".in")
     html=read_notice(url)
-    if not html:return {}
+    if not html:raise ValueError("Notice could not be read")
     fields=deadline_fields(" ".join(page_lines(html)),indian)
     if not fields:
         parser=Links()
@@ -63,6 +64,7 @@ def main():
     except (OSError,ValueError):health={"sources":{},"notices":{}}
     notices=health.setdefault("notices",{})
     rows=json.loads(api_request("opportunities?select=id,title,official_url,description,deadline_at,status&status=in.(pending,verified)&deadline_at=is.null&order=created_at.desc&limit=1000"))
+    sources=json.loads((ROOT/"collectors/sources.json").read_text())
     started=time.monotonic()
     checked=updated=0
     # Prefer records without previous evidence, then least recently checked.
@@ -70,7 +72,7 @@ def main():
     for row in rows:
         if time.monotonic()-started>480:break
         url=row["official_url"]
-        if not url or not url.startswith("https://"):continue
+        if not url or not url.startswith("https://") or disabled_url(url,sources):continue
         try:
             fields=find_deadline(url,row["title"])
             now=datetime.now(timezone.utc)

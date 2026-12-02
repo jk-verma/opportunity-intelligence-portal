@@ -8,12 +8,15 @@ import json
 from pathlib import Path
 from urllib.parse import quote
 from collect import api_request
+from manage_sources import disabled_url
 from urllib.parse import urlencode
 
 ROOT=Path(__file__).resolve().parent
 
 def main():
     rows=json.loads((ROOT/"curated_verified.json").read_text(encoding="utf-8"))
+    sources=json.loads((ROOT/"sources.json").read_text())
+    rows=[r for r in rows if not disabled_url(r["official_url"],sources)]
     urls=set()
     for row in rows:
         url=row["official_url"]
