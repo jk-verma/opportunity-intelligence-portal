@@ -1340,5 +1340,18 @@
       "specialist",
       "consultant"
     ]
+  },
+  {
+    "id": "iimraipur-srd",
+    "name": "IIM Raipur Special Recruitment Drive",
+    "category": "academic",
+    "url": "https://iimraipur.ac.in/faculty-recruitment-special-drive/",
+    "include": [
+      "faculty",
+      "professor",
+      "special recruitment",
+      "advertisement"
+    ],
+    "follow_recruitment": false
   }
 ]
