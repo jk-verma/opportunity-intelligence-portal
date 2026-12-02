@@ -184,5 +184,16 @@
     "published_at": null,
     "deadline_at": null,
     "source_identifier": "curated-iimraipur-srd"
+  },
+  {
+    "title": "Information Systems Officer, P-3 – United Nations DESA",
+    "category": "international",
+    "location": "New York, United States",
+    "official_url": "https://careers.un.org/jobSearchDescription/283933",
+    "description": "UN Secretariat position-specific opening, Job Opening ID 283933, Department of Economic and Social Affairs. Official deadline December 25, 2026; verify exact cutoff and eligibility on notice.",
+    "pay_details": "UN Professional grade P-3",
+    "published_at": "2026-11-11T00:00:00Z",
+    "deadline_at": "2026-12-25T23:59:59Z",
+    "source_identifier": "curated-un-283933"
   }
 ]
