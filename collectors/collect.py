@@ -152,14 +152,18 @@ def table_states(html,base):
         if not cells:continue
         closed=any(c in ("close","closed","withdrawn","expired") for c in cells)
         opened=any(c in ("open","active","accepting applications") for c in cells)
-        if not closed and not opened:continue
+        fields=deadline_fields(" ".join(cells),(urlparse(base).hostname or "").endswith(".in"))
+        if not closed and not opened and not fields:continue
         parser=Links()
         parser.feed(tr)
         for href,label in parser.links:
             if not re.search(r"faculty|professor|recruitment|advertisement|advt|vacancy|special drive",label,re.I):continue
             url=urldefrag(urljoin(base,href))[0]
             if urlparse(url).scheme=="https":
-                NOTICE_STATES[url]={"state":"closed" if closed else "open","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Official recruitment table status"}
+                old=NOTICE_STATES.get(url,{})
+                day=fields.get("deadline_at") or old.get("deadline_at")
+                state="closed" if closed or (day and datetime.fromisoformat(day)<datetime.now(timezone.utc)) else "rolling" if fields.get("description") else "open" if opened or day else old.get("state","unknown")
+                NOTICE_STATES[url]={**old,"state":state,"checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Official recruitment table row",**({"deadline_at":day} if day else {})}
 
 def discover(source):
     page=source["url"]
@@ -228,10 +232,15 @@ def discover(source):
                 if permitted(sub):queue.append((sub,get(sub),depth+1))
             except (HTTPError,URLError,TimeoutError,ValueError) as exc:
                 print(f"Recruitment subpage unavailable {sub}: {exc}",file=sys.stderr)
+    if queue or len(found)>20:SCAN_PARTIAL.add(source["id"])
     candidates = sorted(found.values(),key=lambda item:not bool(SRD.search(item["title"]+" "+item["official_url"].replace("-"," "))))[:40]
     indian = (urlparse(page).hostname or "").endswith(".in")
     for item in candidates:
         item.update(deadline_fields(item["title"], indian))
+        evidence=NOTICE_STATES.get(item["official_url"],{})
+        if evidence.get("deadline_at"):item["deadline_at"]=evidence["deadline_at"]
+        if evidence.get("state")=="closed":item["_irrelevant"]=True
+        if evidence.get("state")=="rolling" and not item.get("deadline_at"):item.setdefault("description","Rolling recruitment (official recruitment table).")
     # Enrich a small number of same-host HTML notices; never assume PDF contents.
     for item in candidates[:20]:
         if not budget():break
@@ -251,7 +260,7 @@ def discover(source):
             else:
                 html=cached_pages.get(url) or get(url)
             if explicitly_closed(html):
-                NOTICE_STATES[url]={"state":"closed","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Explicit closure statement on notice"}
+                NOTICE_STATES[url]={**NOTICE_STATES.get(url,{}),"state":"closed","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Explicit closure statement on notice"}
                 item['_irrelevant']=True
                 continue
             item.update(extract(html, indian))

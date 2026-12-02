@@ -23,6 +23,9 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(extract("<p>Apply on or before 17 December 2026</p>",True)["deadline_at"],"2026-12-17T23:59:59+05:30")
         self.assertEqual(extract("<table><tr><td>Closing date</td><td>December 25, 2026</td></tr></table>")["deadline_at"],"2026-12-25T23:59:59+00:00")
         self.assertNotIn("deadline_at",extract("<p>Advertisement date: 21 December 2026</p>"))
+    def test_multiple_unrelated_dates(self):
+        self.assertNotIn("deadline_at",extract("<p>Last date: 12 December 2026</p><p>Last date: 20 December 2026</p>",True))
+        self.assertEqual(extract("<p>Last date: 12 December 2026</p><p>Extended deadline: 20 December 2026</p>",True)["deadline_at"],"2026-12-20T23:59:59+05:30")
     def test_ignore_navigation(self):
         self.assertNotIn("eligibility",extract("<nav><p>Eligibility: menu item</p></nav>"))
 

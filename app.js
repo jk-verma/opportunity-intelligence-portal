@@ -47,10 +47,10 @@ async function load(){
   if(response.ok){const data=await response.json();pending=Array.isArray(data)?data:[];}
   else errors.push('Discovered listings not yet published');
  }catch(e){errors.push('Discovered listings unavailable: '+e.message);}
- const sources=Object.values(scanHealth?.sources||{}),unavailable=sources.filter(x=>x.status!=='scanned').length;
+ const sources=Object.values(scanHealth?.sources||{}),unavailable=sources.filter(x=>x.status==='unavailable'||x.status==='failed').length,partial=sources.filter(x=>x.status==='partial').length;
  renderSources();
  const last=scanHealth?.completed_at?new Date(scanHealth.completed_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):null;
- if($('scan-health'))$('scan-health').textContent=last?'Last collection: '+last+' IST · '+(sources.length-unavailable)+' scanned · '+unavailable+' unavailable/failed':'Collection health not yet published';
+ if($('scan-health'))$('scan-health').textContent=last?'Last collection: '+last+' IST · '+(sources.length-unavailable-partial)+' complete · '+partial+' partial · '+unavailable+' unavailable/failed':'Collection health not yet published';
  $('status').textContent=errors.length?errors.join(' · '):'Listings loaded from published collection. Verify every notice before applying.';
  render();return errors;
 }

@@ -63,9 +63,13 @@ def deadline_fields(text, indian=False):
         if not indian and re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}",raw):
             continue
         parsed=parse_date(raw, indian)
-        if parsed:matches.append((parsed,m.end()))
+        if parsed:matches.append((parsed,m.end(),bool(re.search(r"extended",m.group(0),re.I))))
     if matches:
-        day,end=max(matches)
+        dates={m[0] for m in matches}
+        extensions=[m for m in matches if m[2]]
+        if len(dates)>1 and not extensions:
+            return {}  # Multiple unrelated dates must not be assigned to a single listing.
+        day,end,_=max(extensions or matches)
         tail=text[end:end+70]
         clock=re.match(r"\s*(?:,|at|by|up to|\()?\s*(\d{1,2}):(\d{2})\s*(am|pm)?\s*(IST|UTC|GMT)\b",tail,re.I)
         zone=timezone(timedelta(hours=5,minutes=30)) if indian else timezone.utc
