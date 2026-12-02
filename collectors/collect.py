@@ -1,5 +1,7 @@
 """Conservative official-page link discovery; all findings require manual verification."""
 import argparse
+from io import BytesIO
+from html import escape
 import json
 import os
 import re
@@ -87,7 +89,7 @@ ROLE_TERMS = (
 )
 DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx")
 ACADEMIC_TEACHING = re.compile(r"\b(professor|faculty|lecturer|teaching|academic associate)\b", re.I)
-ACADEMIC_EXCLUDE = re.compile(r"\b(non[- ]teaching|non[- ]academic|administrative|registrar|librarian|accountant|accounts officer|finance officer|office assistant|clerk|stenographer|driver|security|maintenance|technical assistant|junior engineer|executive assistant|placement officer|staff recruitment)\b", re.I)
+ACADEMIC_EXCLUDE = re.compile(r"\b(non[- ]teaching|non[- ]academic|administrative|registrar|librarian|accountant|accounts officer|finance officer|office assistant|clerk|stenographer|driver|security guard|security officer|maintenance|technical assistant|junior engineer|executive assistant|placement officer|staff recruitment)\b", re.I)
 
 def candidate_link(href, label, source):
     """Return a specific advertisement candidate, never a generic career landing page."""
@@ -96,8 +98,6 @@ def candidate_link(href, label, source):
         return None
     lower = label.casefold()
     if source["category"] == "academic" and (ACADEMIC_EXCLUDE.search(label) or not ACADEMIC_TEACHING.search(label)):
-        return None
-    if not relevant(label, source["category"]):
         return None
     if lower in GENERIC_LABELS or lower.startswith(("http://", "https://", "/content/")):
         return None
@@ -142,13 +142,25 @@ def discover(source):
             found[candidate["official_url"]] = candidate
     candidates = list(found.values())[:40]
     # Enrich a small number of same-host HTML notices; never assume PDF contents.
-    for item in candidates[:5]:
+    for item in candidates[:10]:
         url = item["official_url"]
-        if urlparse(url).path.lower().endswith(DOCUMENT_SUFFIXES):
-            continue
         try:
-            html=get(url)
+            if not permitted(url):
+                continue
+            if urlparse(url).path.lower().endswith(".pdf"):
+                from pypdf import PdfReader
+                with urlopen(Request(url, headers={"User-Agent": USER_AGENT}), timeout=20) as response:
+                    raw=response.read(10_000_001)
+                if len(raw)>10_000_000: continue
+                pdf=PdfReader(BytesIO(raw))
+                html="<div>"+"</div><div>".join(escape(line) for page in pdf.pages[:12] for line in (page.extract_text() or "").splitlines())+"</div>"
+            elif urlparse(url).path.lower().endswith(DOCUMENT_SUFFIXES):
+                continue
+            else:
+                html=get(url)
             item.update(extract(html))
+            if not relevant(item["title"], item["category"], " ".join(page_lines(html))):
+                item["_irrelevant"]=True
             if os.getenv('OPENAI_API_KEY') or os.getenv('ANTHROPIC_API_KEY'):
                 ai_data, provider=enrich('\n'.join(page_lines(html)))
                 # Only use AI suggestions that are verbatim present on the official page.
@@ -159,9 +171,9 @@ def discover(source):
                     if field not in item and value.casefold() in evidence:
                         item[field]=value
                 if provider:print(json.dumps({'ai_enrichment_provider':provider,'url':url}))
-        except (HTTPError, URLError, TimeoutError, ValueError) as exc:
+        except Exception as exc:
             print(f"Could not inspect advertisement detail {url}: {exc}", file=sys.stderr)
-    return candidates
+    return [item for item in candidates if not item.pop("_irrelevant",False) and relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility",""))]
 
 def api_request(path, method="GET", payload=None, headers=None):
     base = os.environ["SUPABASE_URL"].rstrip("/")
