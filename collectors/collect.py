@@ -18,6 +18,7 @@ from extract import extract, page_lines, deadline_fields, explicitly_closed
 from ai_extract import enrich
 from relevance import relevant
 from manage_sources import enabled
+from rendering import rendered_html, pdf_html
 SCAN_PARTIAL=set()
 
 USER_AGENT = "OpportunityIntelligencePortal/0.1 (public opportunity discovery; contact via GitHub)"
@@ -176,6 +177,11 @@ def discover(source):
             return False
         return True
     landing_html=get(page)
+    if source.get('render'):
+        try:landing_html=rendered_html(page,USER_AGENT,permitted) or landing_html
+        except Exception as exc:
+            SCAN_PARTIAL.add(source['id'])
+            print(f'Browser fallback failed {page}: {exc}',file=sys.stderr)
     cached_pages={page:landing_html}
     found={}
     visited=set()
@@ -249,16 +255,16 @@ def discover(source):
             if not permitted(url):
                 continue
             if urlparse(url).path.lower().endswith(".pdf"):
-                from pypdf import PdfReader
                 with urlopen(Request(url, headers={"User-Agent": USER_AGENT}), timeout=20) as response:
                     raw=response.read(10_000_001)
                 if len(raw)>10_000_000: continue
-                pdf=PdfReader(BytesIO(raw))
-                html="<div>"+"</div><div>".join(escape(line) for page in pdf.pages[:12] for line in (page.extract_text() or "").splitlines())+"</div>"
+                html=pdf_html(raw)
             elif urlparse(url).path.lower().endswith(DOCUMENT_SUFFIXES):
                 continue
             else:
                 html=cached_pages.get(url) or get(url)
+                if source.get("render") and len(" ".join(page_lines(html)))<500:
+                    html=rendered_html(url,USER_AGENT,permitted) or html
             if explicitly_closed(html):
                 NOTICE_STATES[url]={**NOTICE_STATES.get(url,{}),"state":"closed","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Explicit closure statement on notice"}
                 item['_irrelevant']=True
@@ -279,6 +285,10 @@ def discover(source):
                 item["_irrelevant"]=True
             else:
                 item["_relevant_evidence"]=True
+                if not relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility","")):
+                    from relevance import FOCUS
+                    excerpts=[line for line in page_lines(html) if FOCUS.search(line) and len(line)<=500][:3]
+                    if excerpts:item["description"]=" ".join(filter(None,[item.get("description"),*excerpts]))
             if os.getenv('OPENAI_API_KEY') or os.getenv('ANTHROPIC_API_KEY'):
                 ai_data, provider=enrich('\n'.join(page_lines(html)))
                 # Only use AI suggestions that are verbatim present on the official page.
