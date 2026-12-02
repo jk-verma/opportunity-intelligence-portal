@@ -1553,5 +1553,80 @@
       "ict"
     ],
     "follow_recruitment": true
+  },
+  {
+    "id": "iimu-srd-direct",
+    "name": "IIM Udaipur",
+    "url": "https://faculty.iimu.ac.in/special-recruitment-drive/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "backlog",
+      "special drive"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "iimu-regular-direct",
+    "name": "IIM Udaipur",
+    "url": "https://faculty.iimu.ac.in/faculty-recruitment/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "backlog",
+      "special drive"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "iimbg-careers-direct",
+    "name": "IIM Bodh Gaya",
+    "url": "https://iimbg.ac.in/careers/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "backlog",
+      "special drive"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "iimshillong-careers-direct",
+    "name": "IIM Shillong",
+    "url": "https://www.iimshillong.ac.in/careers/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "backlog",
+      "special drive"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "iimnagpur-faculty-direct",
+    "name": "IIM Nagpur",
+    "url": "https://www.iimnagpur.ac.in/faculty-positions/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "backlog",
+      "special drive"
+    ],
+    "follow_recruitment": true
   }
 ]
