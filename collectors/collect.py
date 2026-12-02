@@ -239,7 +239,7 @@ def discover(source):
         item.update(deadline_fields(item["title"], indian))
         evidence=NOTICE_STATES.get(item["official_url"],{})
         if evidence.get("deadline_at"):item["deadline_at"]=evidence["deadline_at"]
-        if evidence.get("state")=="closed":item["_irrelevant"]=True
+        # Closure is checked after inspecting the notice, allowing explicit extensions.
         if evidence.get("state")=="rolling" and not item.get("deadline_at"):item.setdefault("description","Rolling recruitment (official recruitment table).")
     # Enrich a small number of same-host HTML notices; never assume PDF contents.
     for item in candidates[:20]:
@@ -266,7 +266,9 @@ def discover(source):
             item.update(extract(html, indian))
             if item.get('deadline_at'):
                 closed=datetime.fromisoformat(item['deadline_at'])<datetime.now(timezone.utc)
-                if closed or NOTICE_STATES.get(url,{}).get('state')!='closed':
+                old=NOTICE_STATES.get(url,{})
+                newer=old.get("deadline_at") and datetime.fromisoformat(item["deadline_at"])>datetime.fromisoformat(old["deadline_at"])
+                if closed or old.get("state")!="closed" or newer:
                     NOTICE_STATES[url]={'state':'closed' if closed else 'open','deadline_at':item['deadline_at'],'checked_at':datetime.now(timezone.utc).isoformat(),'evidence':'Explicit application deadline'}
             if SRD.search(item["title"]+" "+url.replace("-"," ")) and source["category"]=="academic" and not ACADEMIC_TEACHING.search(item["title"]):
                 if ACADEMIC_TEACHING.search(" ".join(page_lines(html))):
@@ -289,7 +291,7 @@ def discover(source):
                 if provider:print(json.dumps({'ai_enrichment_provider':provider,'url':url}))
         except Exception as exc:
             print(f"Could not inspect advertisement detail {url}: {exc}", file=sys.stderr)
-    return [item for item in candidates if not (item.get("deadline_at") and datetime.fromisoformat(item["deadline_at"]) < datetime.now(timezone.utc)) and not item.pop("_irrelevant",False) and (item.pop("_relevant_evidence",False) or relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility","")))]
+    return [item for item in candidates if NOTICE_STATES.get(item["official_url"],{}).get("state")!="closed" and not (item.get("deadline_at") and datetime.fromisoformat(item["deadline_at"]) < datetime.now(timezone.utc)) and not item.pop("_irrelevant",False) and (item.pop("_relevant_evidence",False) or relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility","")))]
 
 def api_request(path, method="GET", payload=None, headers=None):
     base = os.environ["SUPABASE_URL"].rstrip("/")

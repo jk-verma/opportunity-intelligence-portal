@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 from collect import api_request, permitted, Links, USER_AGENT
 from extract import deadline_fields, page_lines, explicitly_closed
-from manage_sources import disabled_url
+from manage_sources import disabled_url, enabled
 
 ROOT=Path(__file__).resolve().parent.parent
 
@@ -63,8 +63,9 @@ def main():
     try:health=json.loads(path.read_text())
     except (OSError,ValueError):health={"sources":{},"notices":{}}
     notices=health.setdefault("notices",{})
-    rows=json.loads(api_request("opportunities?select=id,title,official_url,description,deadline_at,status&status=in.(pending,verified)&deadline_at=is.null&order=created_at.desc&limit=1000"))
+    rows=json.loads(api_request("opportunities?select=id,title,official_url,description,deadline_at,status,source_identifier&status=in.(pending,verified)&deadline_at=is.null&order=created_at.desc&limit=1000"))
     sources=json.loads((ROOT/"collectors/sources.json").read_text())
+    disabled_ids={s["id"] for s in sources if not enabled(s)}
     started=time.monotonic()
     checked=updated=0
     # Prefer records without previous evidence, then least recently checked.
@@ -72,7 +73,7 @@ def main():
     for row in rows:
         if time.monotonic()-started>480:break
         url=row["official_url"]
-        if not url or not url.startswith("https://") or disabled_url(url,sources):continue
+        if not url or not url.startswith("https://") or row.get("source_identifier") in disabled_ids or disabled_url(url,sources):continue
         try:
             fields=find_deadline(url,row["title"])
             now=datetime.now(timezone.utc)

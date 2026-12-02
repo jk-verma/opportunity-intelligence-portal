@@ -42,6 +42,7 @@ jobs:
         run: |
           python -m unittest discover -s collectors -p 'test_*.py'
           node --check app.js
+          node collectors/test_frontend.cjs
           python -m compileall -q collectors
       - name: Publish independently reviewed faculty notices
         env:
@@ -56,6 +57,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python collectors/backfill_deadlines.py
       - name: Discover candidates and write pending records
+        timeout-minutes: 95
         if: (success() || failure()) && steps.tests.outcome == 'success'
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
