@@ -48,12 +48,29 @@ async function load(){
  $('status').textContent=errors.length?errors.join(' · '):'Listings loaded from official-source collection. Verify every notice before applying.';
  render();
 }
+function canonicalNotice(value){
+ try{const u=new URL(value);u.hash='';u.hostname=u.hostname.replace(/^www\./,'');for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return u.hostname+u.pathname.replace(/\/+$/,'')+u.search;}catch{return String(value||'');}
+}
+function uniqueListings(){
+ const byUrl=new Map();
+ for(const [items,status] of [[pending,'pending'],[verified,'verified']])for(const o of items){
+  if(!o||!o.official_url)continue;
+  const key=canonicalNotice(o.official_url),previous=byUrl.get(key)||{};
+  byUrl.set(key,{...previous,...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==null&&v!==undefined&&v!=='')),status});
+ }
+ const seen=new Map();
+ for(const o of [...byUrl.values()].sort((a,b)=>Number(b.status==='verified')-Number(a.status==='verified'))){
+  const norm=v=>String(v||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const org=norm(o.organizations?.name)||canonicalNotice(o.official_url).split('/')[0];
+  const title=norm(o.title),deadline=dateOf(o.deadline_at)?.toISOString().slice(0,10);
+  const key=title&&deadline?JSON.stringify([org,title,deadline,isSRD(o)]):canonicalNotice(o.official_url);
+  if(!seen.has(key))seen.set(key,o);
+ }
+ return [...seen.values()];
+}
 function render(){
  const q=$('search').value.trim().toLowerCase(),cat=$('category').value,deadline=$('deadline').value,sort=$('sort').value;
- const byUrl=new Map();
- for(const o of pending)if(o&&o.official_url)byUrl.set(o.official_url,{...o,status:'pending'});
- for(const o of verified)if(o&&o.official_url)byUrl.set(o.official_url,{...o,status:'verified'});
- let rows=[...byUrl.values()].filter(o=>{
+ let rows=uniqueListings().filter(o=>{
   if(!academicTeachingRole(o)||!relevantToFocus(o))return false;
   if(cat==='srd'?!isSRD(o):cat&&o.category!==cat)return false;
   if(q&&![o.title,o.organizations?.name,o.location,o.description,o.eligibility,o.qualifications,o.experience_required,o.pay_details].join(' ').toLowerCase().includes(q))return false;
@@ -92,13 +109,13 @@ for(const id of ['search','category','deadline','sort'])$(id).addEventListener(i
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
  refresh.disabled=true;
- const priorCount=new Set([...pending,...verified].map(o=>o&&o.official_url).filter(Boolean)).size;
+ const priorCount=uniqueListings().length;
  const previousLabel=refresh.textContent;
  refresh.textContent='Refreshing…';
  $('status').textContent='Checking for newly published listings…';
  try{
   await load();
-  const currentCount=new Set([...pending,...verified].map(o=>o&&o.official_url).filter(Boolean)).size;
+  const currentCount=uniqueListings().length;
   const updated= Math.max(0,currentCount-priorCount);
   if(currentCount>=priorCount){
    $('status').textContent=updated?updated+' new listings loaded. Duplicates excluded.':'Listings refreshed. No new published advertisements found.';
