@@ -46,20 +46,28 @@ def get(url, headers=None):
     with urlopen(req, timeout=20) as response:
         return response.read(2_000_001).decode("utf-8", errors="replace")
 
+ROBOTS_CACHE = {}
 def permitted(url):
     parsed = urlparse(url)
     robots = parsed.scheme + "://" + parsed.netloc + "/robots.txt"
+    if robots in ROBOTS_CACHE:
+        cached=ROBOTS_CACHE[robots]
+        return cached if isinstance(cached,bool) else cached.can_fetch(USER_AGENT,url)
     parser = RobotFileParser()
     try:
         parser.parse(get(robots).splitlines())
+        ROBOTS_CACHE[robots]=parser
         return parser.can_fetch(USER_AGENT, url)
     except HTTPError as exc:
         if exc.code in (404, 410):
+            ROBOTS_CACHE[robots]=True
             return True  # No robots.txt rules published; ordinary access restrictions still apply.
         print(f"Skipping {url}: robots.txt returned HTTP {exc.code}", file=sys.stderr)
+        ROBOTS_CACHE[robots]=False
         return False
     except (URLError, TimeoutError, ValueError) as exc:
         print(f"Skipping {url}: cannot confirm robots.txt permission ({exc})", file=sys.stderr)
+        ROBOTS_CACHE[robots]=False
         return False
 
 # Reject generic navigation, informational pages, and unsupported application pages.
@@ -112,7 +120,7 @@ def candidate_link(href, label, source):
     host = (urlparse(source["url"]).hostname or "").lower()
     if parsed.scheme != "https" or not parsed.hostname:
         return None
-    if parsed.hostname.lower() != host and not parsed.hostname.lower().endswith("." + host):
+    if parsed.hostname.lower().removeprefix("www.") != host.removeprefix("www.") and not parsed.hostname.lower().endswith("." + host.removeprefix("www.")):
         return None
     path = parsed.path.casefold()
     if any(part in path for part in BAD_PATH_PARTS):
@@ -136,7 +144,7 @@ def candidate_link(href, label, source):
 def discover(source):
     page = source["url"]
     if not permitted(page):
-        return []
+        raise URLError("Source access not permitted or robots.txt unavailable")
     parser = Links()
     landing_html=get(page)
     parser.feed(landing_html)
@@ -177,7 +185,7 @@ def discover(source):
     for item in candidates:
         item.update(deadline_fields(item["title"], indian))
     # Enrich a small number of same-host HTML notices; never assume PDF contents.
-    for item in candidates[:10]:
+    for item in candidates[:20]:
         url = item["official_url"]
         try:
             if not permitted(url):
@@ -204,6 +212,8 @@ def discover(source):
                     item["_irrelevant"]=True
             if not relevant(item["title"], item["category"], " ".join(page_lines(html))):
                 item["_irrelevant"]=True
+            else:
+                item["_relevant_evidence"]=True
             if os.getenv('OPENAI_API_KEY') or os.getenv('ANTHROPIC_API_KEY'):
                 ai_data, provider=enrich('\n'.join(page_lines(html)))
                 # Only use AI suggestions that are verbatim present on the official page.
@@ -216,7 +226,7 @@ def discover(source):
                 if provider:print(json.dumps({'ai_enrichment_provider':provider,'url':url}))
         except Exception as exc:
             print(f"Could not inspect advertisement detail {url}: {exc}", file=sys.stderr)
-    return [item for item in candidates if not (item.get("deadline_at") and datetime.fromisoformat(item["deadline_at"]) < datetime.now(timezone.utc)) and not item.pop("_irrelevant",False) and relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility",""))]
+    return [item for item in candidates if not (item.get("deadline_at") and datetime.fromisoformat(item["deadline_at"]) < datetime.now(timezone.utc)) and not item.pop("_irrelevant",False) and (item.pop("_relevant_evidence",False) or relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility","")))]
 
 def api_request(path, method="GET", payload=None, headers=None):
     base = os.environ["SUPABASE_URL"].rstrip("/")
