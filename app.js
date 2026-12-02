@@ -68,9 +68,11 @@ function uniqueListings(){
  return [...byUrl.values()];
 }
 const storageKey='opportunity-portal-personal-v1';
+let localProfile={};try{localProfile=JSON.parse(localStorage.getItem('opportunity-portal-profile-v1')||'{}')||{};}catch{}
+let cloudSession=null;
 let personal={};try{personal=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
 const record=o=>personal[canonicalNotice(o.official_url)]||{};
-function saveRecord(o,patch){const key=canonicalNotice(o.official_url);const next={...personal,[key]:{...record(o),...patch,snapshot:o}};try{localStorage.setItem(storageKey,JSON.stringify(next));personal=next;render();}catch(e){alert('Unable to save changes in this browser: '+e.message);}}
+function saveRecord(o,patch){const key=canonicalNotice(o.official_url);const next={...personal,[key]:{...record(o),...patch,modifiedAt:new Date().toISOString(),snapshot:o}};try{localStorage.setItem(storageKey,JSON.stringify(next));personal=next;render();}catch(e){alert('Unable to save changes in this browser: '+e.message);}}
 let sourceNames={};
 function sourceDisabled(o){
  const direct=sourceRegistry.find(s=>s.id===o.source_identifier);
@@ -108,7 +110,11 @@ function groupDrives(rows){
 }
 function profileAssessment(o){
  const text=[o.title,o.qualifications,o.eligibility,o.experience_required].join(' ');
- const notes=[];
+ const notes=[];let shortfall=false;
+ const experience=String(o.experience_required||'');
+ const match=experience.match(/(?:minimum(?: of)?|at least|not less than)\s+(\d+(?:\.\d+)?)\s+years?/i);
+ if(match){const post=/post[- ]?ph\.?\s*d\.?|after (?:the )?ph\.?\s*d\.?/i.test(experience);const value=post?localProfile.postPhd:localProfile.total;const required=Number(match[1]);if(value!==undefined&&value!==null){shortfall=Number(value)<required;notes.push((post?'Post-PhD':'Total')+' experience: '+value+' years entered; '+required+' years stated as minimum. Confirm qualifying experience and alternate routes.');}}
+ if(localProfile.phd===true&&/\b(?:ph\.?\s*d\.?|doctorate|doctoral degree)\b/i.test(text))notes.push('Doctorate entered in your local profile');
  if(focusTerms.test(text))notes.push('Relevant discipline or expertise mentioned');
  if(/\b(?:ph\.?\s*d\.?|doctorate|doctoral degree)\b/i.test(text))notes.push('Doctoral qualification mentioned; confirm required discipline');
  if(/\b(?:deputation|analogous post|pay level|regular service)\b/i.test(text))notes.push('Check service, pay level and proper-channel conditions');
@@ -117,7 +123,7 @@ function profileAssessment(o){
  if(/\b(?:age limit|upper age|maximum age)\b/i.test(text))notes.push('Verify age limit and applicable relaxations');
  if(o.category==='international')notes.push('Verify nationality, language and professional experience requirements');
  if(!o.qualifications&&!o.eligibility&&!o.experience_required)return {label:'Eligibility unverified',notes};
- return {label:'Potential match; verify conditions',notes};
+ return {label:shortfall?'Possible experience shortfall; review alternatives':'Potential match; verify conditions',notes};
 }
 function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(noticeEvidence[canonicalNotice(o.official_url)]?.state==='closed')return 'closed';if(canonicalNotice(o.official_url)==='iimidr.ac.in/advertisement-for-faculty-positions'&&isSRD(o))return 'closed';if(expired(o))return 'closed';if(dateOf(o.deadline_at))return 'dated';if(noticeEvidence[canonicalNotice(o.official_url)]?.state==='rolling')return 'rolling';if(/\brolling\b|throughout the year|open until filled/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
 function personalSelect(o,values,value,handler,label){const select=el('select');select.setAttribute('aria-label',label);for(const [v,t] of values){const opt=el('option',t);opt.value=v;select.append(opt);}select.value=value;select.addEventListener('change',()=>handler(select.value));return select;}
@@ -216,6 +222,54 @@ $('restore-records')?.addEventListener('change',async e=>{
   }
   localStorage.setItem(storageKey,JSON.stringify(merged));personal=merged;render();alert(added+' personal records restored. Existing decisions preserved.');
  }catch(err){alert('Could not restore backup: '+err.message);}finally{e.target.value='';}
+});
+function cloudStatus(message){$('cloud-status').textContent=message;}
+async function cloudRequest(path,options={}){
+ if(!apiBase||!cfg.publishableKey)throw new Error('Supabase configuration unavailable');
+ const response=await fetch(apiBase+path,{...options,headers:{apikey:cfg.publishableKey,'Content-Type':'application/json',...(cloudSession?{Authorization:'Bearer '+cloudSession.access_token}:{}),...(options.headers||{})}});
+ if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.error_description||error.message||error.error||('HTTP '+response.status));}
+ const body=await response.text();return body?JSON.parse(body):null;
+}
+$('profile-form')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ localProfile={phd:$('profile-phd').checked,total:$('profile-total').value===''?null:Number($('profile-total').value),postPhd:$('profile-postphd').value===''?null:Number($('profile-postphd').value)};
+ localStorage.setItem('opportunity-portal-profile-v1',JSON.stringify(localProfile));render();$('profile-message').textContent='Profile saved in this browser.';
+});
+if($('profile-form')){$('profile-phd').checked=localProfile.phd===true;$('profile-total').value=localProfile.total??'';$('profile-postphd').value=localProfile.postPhd??'';}
+$('cloud-login')?.addEventListener('submit',async e=>{
+ e.preventDefault();const email=$('cloud-email').value.trim(),password=$('cloud-password').value;
+ $('cloud-password').value='';cloudSession=null;cloudStatus('Signing in…');
+ try{
+  const session=await cloudRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+  if(!session?.access_token||!session?.user?.id)throw new Error('Incomplete authentication response');
+  cloudSession=session;$('cloud-sync').disabled=false;$('cloud-refresh').disabled=false;$('cloud-signout').disabled=false;cloudStatus('Signed in. Select Sync personal records to merge your history, or Start discovery.');
+ }catch(err){cloudStatus('Sign-in failed: '+err.message);}
+});
+$('cloud-signout')?.addEventListener('click',()=>{cloudSession=null;$('cloud-sync').disabled=true;$('cloud-refresh').disabled=true;$('cloud-signout').disabled=true;cloudStatus('Signed out locally. Personal browser records remain.');});
+$('cloud-sync')?.addEventListener('click',async()=>{
+ if(!cloudSession)return;
+ if(!confirm('Sync this browser’s personal records with your signed-in private account? Newer dated edits take precedence. Untimed conflicts keep the cloud copy.'))return;
+ const button=$('cloud-sync');button.disabled=true;
+ try{
+  const uid=cloudSession.user.id;
+  const remote=await cloudRequest('/rest/v1/portal_personal_records?select=record_key,record&user_id=eq.'+encodeURIComponent(uid)+'&limit=1000');
+  const merged={...personal};
+  for(const row of remote){
+   const r=row.record,key=row.record_key;
+   if(!r?.snapshot||key!==canonicalNotice(r.snapshot.official_url)||!safeUrl(r.snapshot.official_url))continue;
+   const local=merged[key];if(!local||String(r.modifiedAt||'')>=String(local.modifiedAt||''))merged[key]=r;
+  }
+  const rows=Object.entries(merged).filter(([key,r])=>r?.snapshot&&safeUrl(r.snapshot.official_url)&&key===canonicalNotice(r.snapshot.official_url)).map(([record_key,record])=>({user_id:uid,record_key,record}));
+  for(let i=0;i<rows.length;i+=50)await cloudRequest('/rest/v1/portal_personal_records?on_conflict=user_id,record_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.slice(i,i+50))});
+  localStorage.setItem(storageKey,JSON.stringify(merged));personal=merged;render();cloudStatus('Private records synchronized: '+rows.length+'.');
+ }catch(err){cloudStatus('Sync unavailable: '+err.message+'. Existing browser records were retained.');}
+ finally{button.disabled=!cloudSession;}
+});
+$('cloud-refresh')?.addEventListener('click',async()=>{
+ if(!cloudSession)return;const button=$('cloud-refresh');button.disabled=true;
+ try{const result=await cloudRequest('/functions/v1/portal-refresh',{method:'POST',body:'{}'});cloudStatus(result.message||'Discovery requested.');}
+ catch(err){cloudStatus('Could not start discovery: '+err.message);}
+ finally{button.disabled=!cloudSession;}
 });
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
