@@ -656,5 +656,689 @@
       "special recruitment",
       "vacancy"
     ]
+  },
+  {
+    "id": "iit-bombay-seed",
+    "name": "IIT Bombay",
+    "category": "academic",
+    "url": "https://iitb.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-delhi-seed",
+    "name": "IIT Delhi",
+    "category": "academic",
+    "url": "https://iitd.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-madras-seed",
+    "name": "IIT Madras",
+    "category": "academic",
+    "url": "https://iitm.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-kanpur-seed",
+    "name": "IIT Kanpur",
+    "category": "academic",
+    "url": "https://iitk.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-kharagpur-seed",
+    "name": "IIT Kharagpur",
+    "category": "academic",
+    "url": "https://iitkgp.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-roorkee-seed",
+    "name": "IIT Roorkee",
+    "category": "academic",
+    "url": "https://iitr.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-guwahati-seed",
+    "name": "IIT Guwahati",
+    "category": "academic",
+    "url": "https://iitg.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-hyderabad-seed",
+    "name": "IIT Hyderabad",
+    "category": "academic",
+    "url": "https://iith.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-indore-seed",
+    "name": "IIT Indore",
+    "category": "academic",
+    "url": "https://iiti.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-ropar-seed",
+    "name": "IIT Ropar",
+    "category": "academic",
+    "url": "https://iitrpr.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-mandi-seed",
+    "name": "IIT Mandi",
+    "category": "academic",
+    "url": "https://iitmandi.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-jodhpur-seed",
+    "name": "IIT Jodhpur",
+    "category": "academic",
+    "url": "https://iitj.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-patna-seed",
+    "name": "IIT Patna",
+    "category": "academic",
+    "url": "https://iitp.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-bhubaneswar-seed",
+    "name": "IIT Bhubaneswar",
+    "category": "academic",
+    "url": "https://iitbbs.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-gandhinagar-seed",
+    "name": "IIT Gandhinagar",
+    "category": "academic",
+    "url": "https://iitgn.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-bhu-seed",
+    "name": "IIT BHU",
+    "category": "academic",
+    "url": "https://iitbhu.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-ism-dhanbad-seed",
+    "name": "IIT ISM Dhanbad",
+    "category": "academic",
+    "url": "https://iitism.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-palakkad-seed",
+    "name": "IIT Palakkad",
+    "category": "academic",
+    "url": "https://iitpkd.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-tirupati-seed",
+    "name": "IIT Tirupati",
+    "category": "academic",
+    "url": "https://iittp.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-bhilai-seed",
+    "name": "IIT Bhilai",
+    "category": "academic",
+    "url": "https://iitbhilai.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-goa-seed",
+    "name": "IIT Goa",
+    "category": "academic",
+    "url": "https://iitgoa.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-jammu-seed",
+    "name": "IIT Jammu",
+    "category": "academic",
+    "url": "https://iitjammu.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "iit-dharwad-seed",
+    "name": "IIT Dharwad",
+    "category": "academic",
+    "url": "https://iitdh.ac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "fms-delhi-seed",
+    "name": "FMS Delhi",
+    "category": "academic",
+    "url": "https://fms.edu/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "csir-seed",
+    "name": "CSIR",
+    "category": "government",
+    "url": "https://csir.res.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "dbt-seed",
+    "name": "DBT",
+    "category": "government",
+    "url": "https://dbtindia.gov.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "dsir-seed",
+    "name": "DSIR",
+    "category": "government",
+    "url": "https://dsir.gov.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "c-dac-seed",
+    "name": "C-DAC",
+    "category": "government",
+    "url": "https://cdac.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "nic-seed",
+    "name": "NIC",
+    "category": "government",
+    "url": "https://nic.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "nielit-seed",
+    "name": "NIELIT",
+    "category": "government",
+    "url": "https://nielit.gov.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "stpi-seed",
+    "name": "STPI",
+    "category": "government",
+    "url": "https://stpi.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "c-dot-seed",
+    "name": "C-DOT",
+    "category": "government",
+    "url": "https://cdot.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "cert-in-seed",
+    "name": "CERT-In",
+    "category": "government",
+    "url": "https://cert-in.org.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "uidai-seed",
+    "name": "UIDAI",
+    "category": "government",
+    "url": "https://uidai.gov.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "trai-seed",
+    "name": "TRAI",
+    "category": "government",
+    "url": "https://trai.gov.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
+  },
+  {
+    "id": "principal-scientific-adviser-seed",
+    "name": "Principal Scientific Adviser",
+    "category": "government",
+    "url": "https://psa.gov.in/",
+    "follow_recruitment": true,
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "deputation",
+      "scientist",
+      "director",
+      "specialist",
+      "consultant"
+    ]
   }
 ]
