@@ -150,5 +150,28 @@
     "published_at": "2026-11-12",
     "deadline_at": null,
     "source_identifier": "curated-wbg-digital-corridors-2024432"
+  },
+  {
+    "title": "Special Recruitment Drive for Faculty Positions 2026 – IIM Udaipur",
+    "category": "academic",
+    "location": "Udaipur, Rajasthan, India",
+    "official_url": "https://faculty.iimu.ac.in/special-recruitment-drive/",
+    "description": "Professor, Associate Professor and Assistant Professor; relevant area: Quantitative Methods and Information Systems. SRD for SC/ST/NC-OBC/EWS/PwD. Valid category certificate required. Deadline 21 December 2026; exact closing time not stated.",
+    "qualifications": "Ph.D. in Management or related discipline; excellent academic record and research potential.",
+    "pay_details": "Government of India norms.",
+    "published_at": null,
+    "deadline_at": "2026-12-21T18:29:59Z",
+    "source_identifier": "curated-iimu-srd-2026"
+  },
+  {
+    "title": "Faculty Recruitment – Rolling Advertisement – IIM Udaipur",
+    "category": "academic",
+    "location": "Udaipur, Rajasthan, India",
+    "official_url": "https://faculty.iimu.ac.in/faculty-recruitment/",
+    "description": "Rolling recruitment for full-time faculty; doctoral degree and research potential required.",
+    "qualifications": "Ph.D. or equivalent doctoral-level degree.",
+    "published_at": null,
+    "deadline_at": null,
+    "source_identifier": "curated-iimu-rolling"
   }
 ]
