@@ -60,13 +60,29 @@ function uniqueListings(){
  }
  return [...byUrl.values()];
 }
+const storageKey='opportunity-portal-personal-v1';
+let personal={};try{personal=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
+const record=o=>personal[canonicalNotice(o.official_url)]||{};
+function saveRecord(o,patch){const key=canonicalNotice(o.official_url);const next={...personal,[key]:{...record(o),...patch,snapshot:o}};try{localStorage.setItem(storageKey,JSON.stringify(next));personal=next;render();}catch(e){alert('Unable to save changes in this browser: '+e.message);}}
+function organization(o){return o.organizations?.name||o.organization_name||o.organization||canonicalNotice(o.official_url).split('/')[0].split('?')[0]||'Organization not specified';}
+function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(expired(o))return 'closed';if(/\brolling\b/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
+function personalSelect(o,values,value,handler,label){const select=el('select');select.setAttribute('aria-label',label);for(const [v,t] of values){const opt=el('option',t);opt.value=v;select.append(opt);}select.value=value;select.addEventListener('change',()=>handler(select.value));return select;}
 function render(){
  const q=$('search').value.trim().toLowerCase(),cat=$('category').value,deadline=$('deadline').value,sort=$('sort').value;
- let rows=uniqueListings().filter(o=>{
-  if(!academicTeachingRole(o)||!relevantToFocus(o))return false;
+ const view=$('application-view').value;
+ const all=new Map(uniqueListings().map(o=>[canonicalNotice(o.official_url),o]));
+ for(const [key,r] of Object.entries(personal))if(r.snapshot&&!all.has(key))all.set(key,r.snapshot);
+ let rows=[...all.values()].filter(o=>{
+  const r=record(o),state=r.application||'not-applied';
+  if(view==='removed'){if(!r.removed)return false;}else if(r.removed)return false;
+  if(view==='applied'&&state!=='applied')return false;
+  if(view==='skipped'&&state!=='skipped')return false;
+  if(view==='active'&&(state!=='not-applied'||noticeState(o)==='closed'))return false;
+  if(view==='closed'&&noticeState(o)!=='closed')return false;
+  if(view==='active'&&(!academicTeachingRole(o)||!relevantToFocus(o)))return false;
   if(cat==='srd'?!isSRD(o):cat&&o.category!==cat)return false;
-  if(q&&![o.title,o.organizations?.name,o.location,o.description,o.eligibility,o.qualifications,o.experience_required,o.pay_details].join(' ').toLowerCase().includes(q))return false;
-  if(deadline==='active'&&expired(o))return false;
+  if(q&&![o.title,organization(o),o.location,o.description,o.eligibility,o.qualifications,o.experience_required,o.pay_details].join(' ').toLowerCase().includes(q))return false;
+  if(deadline==='active'&&noticeState(o)==='closed')return false;
   const days=o.deadline_at?Math.ceil((new Date(o.deadline_at).getTime()-Date.now())/86400000):null;
   if(deadline==='soon'&&(days===null||days<0||days>14))return false;
   return true;
@@ -76,28 +92,27 @@ function render(){
  const root=$('categories');root.replaceChildren();
  if(!rows.length){root.append(el('p','No listings match the current filters, or the discovery snapshot has not been published.','empty'));return;}
  const table=el('table',undefined,'opportunity-table'),head=el('thead'),header=el('tr');
- for(const name of ['Institution / position','Eligibility / experience','Pay','Last date / deadline','Official advertisement'])header.append(el('th',name));
+ for(const name of ['Institution / position','Eligibility / experience','Pay','Last date / deadline','Official advertisement','Action'])header.append(el('th',name));
  head.append(header);table.append(head);
  const body=el('tbody');
  for(const [index,o] of rows.entries()){
   const tr=el('tr');
-  const title=el('td');title.append(el('strong',o.title||'Untitled advertisement'));
-  if(o.organizations?.name)title.append(el('div',o.organizations.name,'table-sub'));
+  const title=el('td');title.append(el('strong',organization(o)),el('div',o.title||'Untitled advertisement'));
   title.append(el('div',[categoryNames[o.category]||o.category,isSRD(o)?'SRD':null,o.location].filter(Boolean).join(' · '),'table-sub'));
   if(o.description){const details=el('details');details.append(el('summary','Details'),el('p',o.description));title.append(details);}
   tr.append(title);
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
   if(o.experience_required)eligibility.append(el('div','Experience: '+o.experience_required,'table-sub'));
   if(o.eligibility&&o.qualifications)eligibility.append(el('div',o.qualifications,'table-sub'));
-  tr.append(eligibility,el('td',o.pay_details||'See advertisement'),el('td',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(dateOf(o.deadline_at)):'Check notice'));
+  const due=el('td');const ns=noticeState(o);due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':'Check notice'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed')due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
   const source=el('td'),url=safeUrl(o.official_url);
   if(url){const link=el('a','View notice');link.href=url;link.target='_blank';link.rel='noopener noreferrer';source.append(link);}else source.textContent='Unavailable';
   if(o.status!=='verified')source.append(el('div','Unverified','table-sub'));
-  tr.append(source);body.append(tr);
+  const action=el('td'),r=record(o);action.append(personalSelect(o,[['not-applied','Not applied'],['applied','Applied'],['skipped','Skipped']],r.application||'not-applied',v=>saveRecord(o,{application:v}),'Application status'));const remove=el('button',r.removed?'Restore':'Remove');remove.type='button';remove.disabled=!r.removed&&r.application==='applied';remove.addEventListener('click',()=>saveRecord(o,{removed:!r.removed}));action.append(remove);tr.append(source,action);body.append(tr);
  }
  table.append(body);root.append(table);
 }
-for(const id of ['search','category','deadline','sort'])$(id).addEventListener(id==='search'?'input':'change',render);
+for(const id of ['search','category','deadline','sort','application-view'])$(id).addEventListener(id==='search'?'input':'change',render);
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
  refresh.disabled=true;
