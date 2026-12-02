@@ -113,7 +113,7 @@ def candidate_link(href, label, source):
         return None
     if lower in GENERIC_LABELS or lower.startswith(("http://", "https://", "/content/")):
         return None
-    if not srd and not any(term in lower for term in source["include"]):
+    if not srd and not any(term in lower for term in source["include"]) and not relevant(label,source["category"]):
         return None
     url = urldefrag(urljoin(source["url"], href))[0]
     parsed = urlparse(url)
@@ -123,12 +123,12 @@ def candidate_link(href, label, source):
     if parsed.hostname.lower().removeprefix("www.") != host.removeprefix("www.") and not parsed.hostname.lower().endswith("." + host.removeprefix("www.")):
         return None
     path = parsed.path.casefold()
-    if any(part in path for part in BAD_PATH_PARTS):
+    if any(part in path for part in BAD_PATH_PARTS) or re.search(r"archiv|archiev|shortlist",path):
         return None
     if url.rstrip("/") == source["url"].rstrip("/"):
         return None
     # Specific recruitment notices only; broad "jobs" and "career" are insufficient.
-    specific = any(term in lower for term in ROLE_TERMS)
+    specific = any(term in lower for term in ROLE_TERMS) or (source["category"]=="international" and relevant(label,"international")) or (source["category"]=="international" and bool(re.search(r"/jobsearchdescription/\d+|/job/[^/]+/\d+|/vacancy/\d+",path)))
     numbered = bool(re.search(r"\b(?:advt\.?|advertisement|notification|vacancy|tender|rfp|eoi)\s*(?:no\.?|number|#|[:\-])?\s*[a-z0-9/-]*\d", lower))
     doc = path.endswith(DOCUMENT_SUFFIXES)
     if not (srd or specific or numbered or (doc and any(w in lower for w in ("recruitment", "faculty", "vacancy", "proposal", "fellowship", "award", "tender")))):
@@ -142,44 +142,62 @@ def candidate_link(href, label, source):
     }
 
 def discover(source):
-    page = source["url"]
+    page=source["url"]
     if not permitted(page):
         raise URLError("Source access not permitted or robots.txt unavailable")
-    parser = Links()
     landing_html=get(page)
-    parser.feed(landing_html)
-    found = {}
-    for href, label in parser.links:
-        candidate = candidate_link(href, label, source)
-        if candidate:
-            found[candidate["official_url"]] = candidate
-    if source.get("follow_recruitment"):
-        host=urlparse(page).hostname.removeprefix("www.")
-        visited={page.rstrip("/")}
-        for href,label in sorted(parser.links,key=lambda pair:not bool(SRD.search(pair[1]))):
-            if not re.search(r"faculty|career|recruitment|vacanc|job|special recruitment|backlog|\bsrd\b",label,re.I):
-                continue
-            sub=urldefrag(urljoin(page,href))[0]
-            parsed=urlparse(sub)
-            if parsed.scheme!="https" or (parsed.hostname or "").removeprefix("www.")!=host or sub.rstrip("/") in visited or parsed.path.lower().endswith(DOCUMENT_SUFFIXES):
-                continue
-            if len(visited)>=5:break
-            visited.add(sub.rstrip("/"))
+    found={}
+    visited=set()
+    queue=[(page,landing_html,0)]
+    root_host=(urlparse(page).hostname or "").removeprefix("www.").lower()
+    indian=root_host.endswith(".in")
+    while queue and len(visited)<10:
+        current,html,depth=queue.pop(0)
+        if current.rstrip("/") in visited: continue
+        visited.add(current.rstrip("/"))
+        parser=Links()
+        parser.feed(html)
+        # RSS/Atom feeds can provide positions even where HTML is unavailable.
+        if html.lstrip().startswith(("<?xml","<rss","<feed")):
+            import xml.etree.ElementTree as ET
             try:
-                if not permitted(sub):continue
-                child=Links()
-                child.feed(get(sub))
-                for h,l in child.links:
-                    candidate=candidate_link(urljoin(sub,h),l,{**source,"url":sub})
-                    if candidate:found[candidate["official_url"]]=candidate
-            except (HTTPError,URLError,TimeoutError,ValueError):continue
-    # A self-contained recruitment page can be an advertisement without a PDF.
-    landing_fields=extract(landing_html,(urlparse(page).hostname or "").endswith(".in"))
-    heading=re.search(r"<h1\b[^>]*>(.*?)</h1>",landing_html,re.I|re.S)
-    if heading and (landing_fields.get("deadline_at") or landing_fields.get("description")) and (landing_fields.get("qualifications") or landing_fields.get("eligibility")):
-        title=" ".join(page_lines(heading.group(1)))
-        if relevant(title,source["category"]," ".join(page_lines(landing_html))) and not explicitly_closed(landing_html):
-            found[page]={"title":title,"category":source["category"],"official_url":page,"status":"pending","source_identifier":source["id"],**landing_fields}
+                root=ET.fromstring(html)
+                for entry in root.iter():
+                    if entry.tag.split("}")[-1] not in ("item","entry"): continue
+                    fields={c.tag.split("}")[-1]:c for c in entry}
+                    link=fields.get("link")
+                    title=fields.get("title")
+                    if link is not None and title is not None:
+                        parser.links.append((link.get("href") or link.text or "",title.text or ""))
+            except ET.ParseError as exc:
+                print(f"Unable to parse feed {current}: {exc}",file=sys.stderr)
+        context={**source,"url":current}
+        for href,label in parser.links:
+            candidate=candidate_link(href,label,context)
+            if candidate:found[candidate["official_url"]]=candidate
+        lines=page_lines(html)
+        heading=re.search(r"<h[12]\b[^>]*>(.*?)</h[12]>",html,re.I|re.S)
+        fields=extract(html,indian)
+        if heading:
+            title=" ".join(page_lines(heading.group(1)))
+            body=" ".join(lines)
+            if (fields.get("deadline_at") or fields.get("description")) and (re.search(r"applications?|apply|vacancy|recruitment",body,re.I)) and relevant(title,source["category"],body) and not explicitly_closed(html) and not re.search(r"archiv|archiev|past vacancies",current,re.I):
+                found[current]={"title":title,"category":source["category"],"official_url":current,"status":"pending","source_identifier":source["id"],**fields}
+        if depth>=2 or not source.get("follow_recruitment"):continue
+        links=sorted(parser.links,key=lambda p:(not bool(SRD.search(p[1]+" "+p[0])),not bool(re.search(r"recruitment|vacanc|career|jobs",p[1],re.I))))
+        for href,label in links:
+            sub=urldefrag(urljoin(current,href))[0]
+            parsed=urlparse(sub)
+            host=(parsed.hostname or "").removeprefix("www.").lower()
+            if parsed.scheme!="https" or not (host==root_host or host.endswith("."+root_host)):continue
+            if sub.rstrip("/") in visited or any(q[0].rstrip("/")==sub.rstrip("/") for q in queue):continue
+            if parsed.path.lower().endswith(DOCUMENT_SUFFIXES) or re.search(r"archiv|archiev|interview|shortlist|login|register",sub,re.I):continue
+            if not re.search(r"recruitment|career|vacanc|job openings|special drive|backlog|\bsrd\b",label+" "+parsed.path.replace("-"," "),re.I):continue
+            if len(visited)+len(queue)>=10:break
+            try:
+                if permitted(sub):queue.append((sub,get(sub),depth+1))
+            except (HTTPError,URLError,TimeoutError,ValueError) as exc:
+                print(f"Recruitment subpage unavailable {sub}: {exc}",file=sys.stderr)
     candidates = sorted(found.values(),key=lambda item:not bool(SRD.search(item["title"]+" "+item["official_url"].replace("-"," "))))[:40]
     indian = (urlparse(page).hostname or "").endswith(".in")
     for item in candidates:
