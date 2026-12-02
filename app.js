@@ -58,15 +58,7 @@ function uniqueListings(){
   const key=canonicalNotice(o.official_url),previous=byUrl.get(key)||{};
   byUrl.set(key,{...previous,...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==null&&v!==undefined&&v!=='')),status});
  }
- const seen=new Map();
- for(const o of [...byUrl.values()].sort((a,b)=>Number(b.status==='verified')-Number(a.status==='verified'))){
-  const norm=v=>String(v||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  const org=norm(o.organizations?.name)||canonicalNotice(o.official_url).split('/')[0];
-  const title=norm(o.title),deadline=dateOf(o.deadline_at)?.toISOString().slice(0,10);
-  const key=title&&deadline?JSON.stringify([org,title,deadline,isSRD(o)]):canonicalNotice(o.official_url);
-  if(!seen.has(key))seen.set(key,o);
- }
- return [...seen.values()];
+ return [...byUrl.values()];
 }
 function render(){
  const q=$('search').value.trim().toLowerCase(),cat=$('category').value,deadline=$('deadline').value,sort=$('sort').value;
