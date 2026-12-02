@@ -3,7 +3,7 @@ const cfg=window.OPPORTUNITY_PORTAL_CONFIG||{};
 const $=id=>document.getElementById(id);
 const categoryNames={academic:'Academic careers',government:'Government & deputation',international:'International organizations',research:'Funded research',consultancy:'Consultancy projects',awards:'Awards & fellowships'};
 const apiBase=(cfg.url||'').replace(/\/$/,'');
-let verified=[],pending=[];
+let verified=[],pending=[],noticeEvidence={},scanHealth=null;
 function el(tag,value,className){const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);if(className)n.className=className;return n;}
 function dateOf(value){if(!value)return null;const d=new Date(value);return Number.isNaN(d.getTime())?null:d;}
 function expired(o){const d=dateOf(o.deadline_at);return !!d&&d.getTime()<Date.now();}
@@ -31,6 +31,7 @@ function isSRD(o){return /\b(?:SRD|special recruitment(?: drives?| advertisement
 for(const [key,name] of Object.entries({...categoryNames,srd:'SRD (Special Recruitment Drive)'})){const opt=el('option',name);opt.value=key;$('category').append(opt);}
 async function load(){
  let errors=[];
+ try{const r=await fetch('collection-health.json',{cache:'no-store'});if(r.ok){scanHealth=await r.json();noticeEvidence=Object.fromEntries(Object.entries(scanHealth.notices||{}).map(([url,v])=>[canonicalNotice(url),v]));}}catch{}
  try{const r=await fetch('collectors/sources.json',{cache:'no-store'});if(r.ok)sourceNames=Object.fromEntries((await r.json()).map(s=>[s.id,s.name]));}catch{}
  if(apiBase&&cfg.publishableKey){
   try{
@@ -46,8 +47,11 @@ async function load(){
   if(response.ok){const data=await response.json();pending=Array.isArray(data)?data:[];}
   else errors.push('Discovered listings not yet published');
  }catch(e){errors.push('Discovered listings unavailable: '+e.message);}
- $('status').textContent=errors.length?errors.join(' · '):'Listings loaded from official-source collection. Verify every notice before applying.';
- render();
+ const sources=Object.values(scanHealth?.sources||{}),unavailable=sources.filter(x=>x.status!=='scanned').length;
+ const last=scanHealth?.completed_at?new Date(scanHealth.completed_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):null;
+ if($('scan-health'))$('scan-health').textContent=last?'Last collection: '+last+' IST · '+(sources.length-unavailable)+' scanned · '+unavailable+' unavailable/failed':'Collection health not yet published';
+ $('status').textContent=errors.length?errors.join(' · '):'Listings loaded from published collection. Verify every notice before applying.';
+ render();return errors;
 }
 function canonicalNotice(value){
  try{const u=new URL(value);u.hash='';u.hostname=u.hostname.replace(/^www\./,'');for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return u.hostname+u.pathname.replace(/\/+$/,'')+u.search;}catch{return String(value||'');}
@@ -57,7 +61,8 @@ function uniqueListings(){
  for(const [items,status] of [[pending,'pending'],[verified,'verified']])for(const o of items){
   if(!o||!o.official_url)continue;
   const key=canonicalNotice(o.official_url),previous=byUrl.get(key)||{};
-  byUrl.set(key,{...previous,...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==null&&v!==undefined&&v!=='')),status});
+  const evidence=noticeEvidence[key];
+  byUrl.set(key,{...previous,...Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==null&&v!==undefined&&v!=='')),...(evidence?.deadline_at?{deadline_at:evidence.deadline_at}:{}),status});
  }
  return [...byUrl.values()];
 }
@@ -67,7 +72,7 @@ const record=o=>personal[canonicalNotice(o.official_url)]||{};
 function saveRecord(o,patch){const key=canonicalNotice(o.official_url);const next={...personal,[key]:{...record(o),...patch,snapshot:o}};try{localStorage.setItem(storageKey,JSON.stringify(next));personal=next;render();}catch(e){alert('Unable to save changes in this browser: '+e.message);}}
 let sourceNames={};
 function organization(o){return o.organizations?.name||o.organization_name||o.organization||sourceNames[o.source_identifier]||canonicalNotice(o.official_url).split('/')[0].split('?')[0]||'Organization not specified';}
-function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(canonicalNotice(o.official_url)==='iimidr.ac.in/advertisement-for-faculty-positions'&&isSRD(o))return 'closed';if(expired(o))return 'closed';if(/\brolling\b|throughout the year|open until filled/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
+function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(noticeEvidence[canonicalNotice(o.official_url)]?.state==='closed')return 'closed';if(canonicalNotice(o.official_url)==='iimidr.ac.in/advertisement-for-faculty-positions'&&isSRD(o))return 'closed';if(expired(o))return 'closed';if(dateOf(o.deadline_at))return 'dated';if(/\brolling\b|throughout the year|open until filled/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
 function personalSelect(o,values,value,handler,label){const select=el('select');select.setAttribute('aria-label',label);for(const [v,t] of values){const opt=el('option',t);opt.value=v;select.append(opt);}select.value=value;select.addEventListener('change',()=>handler(select.value));return select;}
 function ranchiArchive(o){
  const key=canonicalNotice(o.official_url);
@@ -117,7 +122,7 @@ function render(){
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
   if(o.experience_required)eligibility.append(el('div','Experience: '+o.experience_required,'table-sub'));
   if(o.eligibility&&o.qualifications)eligibility.append(el('div',o.qualifications,'table-sub'));
-  const due=el('td');const ns=noticeState(o);due.className='due-'+ns;due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':'Check notice'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed')due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
+  const due=el('td');const ns=noticeState(o);due.className='due-'+ns;due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:/\.in(?:\/|$)/i.test(canonicalNotice(o.official_url))?'Asia/Kolkata':'UTC'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':'Check notice'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed')due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
   
   const action=el('td'),r=record(o);action.append(personalSelect(o,[['not-applied','Not applied'],['applied','Applied'],['skipped','Skipped']],r.application||'not-applied',v=>saveRecord(o,{application:v}),'Application status'));const remove=el('button',r.removed?'↶':'×','remove-record');remove.title=r.removed?'Restore record':'Remove record';remove.setAttribute('aria-label',remove.title);remove.type='button';remove.disabled=!r.removed&&r.application==='applied';remove.addEventListener('click',()=>saveRecord(o,{removed:!r.removed}));const removeCell=el('td');removeCell.append(remove);tr.append(action,removeCell);body.append(tr);
  }
@@ -148,17 +153,14 @@ $('backup-records').addEventListener('click',()=>{const url=URL.createObjectURL(
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
  refresh.disabled=true;
- const priorCount=uniqueListings().length;
+ const priorKeys=new Set(uniqueListings().map(o=>canonicalNotice(o.official_url)));
  const previousLabel=refresh.textContent;
  refresh.textContent='Refreshing…';
  $('status').textContent='Checking for newly published listings…';
  try{
-  await load();
-  const currentCount=uniqueListings().length;
-  const updated= Math.max(0,currentCount-priorCount);
-  if(currentCount>=priorCount){
-   $('status').textContent=updated?updated+' new listings loaded. Duplicates excluded.':'Listings refreshed. No new published advertisements found.';
-  }
+  const errors=await load();
+  const updated=uniqueListings().filter(o=>!priorKeys.has(canonicalNotice(o.official_url))).length;
+  if(!errors.length)$('status').textContent=updated?updated+' newly published listings loaded.':'Published listings reloaded. This does not start a new collection.';
  }catch(e){$('status').textContent='Unable to refresh listings: '+e.message;}
  finally{refresh.disabled=false;refresh.textContent=previousLabel;}
  });}
