@@ -67,6 +67,15 @@ function saveRecord(o,patch){const key=canonicalNotice(o.official_url);const nex
 function organization(o){return o.organizations?.name||o.organization_name||o.organization||canonicalNotice(o.official_url).split('/')[0].split('?')[0]||'Organization not specified';}
 function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(expired(o))return 'closed';if(/\brolling\b/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
 function personalSelect(o,values,value,handler,label){const select=el('select');select.setAttribute('aria-label',label);for(const [v,t] of values){const opt=el('option',t);opt.value=v;select.append(opt);}select.value=value;select.addEventListener('change',()=>handler(select.value));return select;}
+function ranchiArchive(o){
+ const key=canonicalNotice(o.official_url);
+ if(!key.startsWith('iimranchi.ac.in/'))return false;
+ if(/interview schedule|announcement of seminar/i.test(o.title||''))return true;
+ if(o.category!=='academic'||!/faculty positions|faculty recruitment/i.test(o.title||''))return false;
+ if(/visiting faculty/i.test(o.title||'')||dateOf(o.deadline_at)&&!expired(o)||noticeState(o)==='rolling')return false;
+ const month=key.match(/\/career\/(\d{4})\/(\d{2})\//);
+ return !!month&&month[1]+month[2]<'202611'&&!dateOf(o.deadline_at);
+}
 function render(){
  const q=$('search').value.trim().toLowerCase(),cat=$('category').value,deadline=$('deadline').value,sort=$('sort').value;
  const view=$('application-view').value;
@@ -78,7 +87,8 @@ function render(){
   if(view==='removed'){if(!r.removed)return false;}else if(r.removed)return false;
   if(view==='applied'&&state!=='applied')return false;
   if(view==='skipped'&&state!=='skipped')return false;
-  if(view==='active'&&(state!=='not-applied'||noticeState(o)==='closed'))return false;
+  if(view==='active'&&(state!=='not-applied'||noticeState(o)==='closed'||(!r.manual&&ranchiArchive(o))))return false;
+  if(view==='active'&&!r.manual&&canonicalNotice(o.official_url)==='iimranchi.ac.in/careers'&&[...all.values()].some(x=>canonicalNotice(x.official_url)==='iimranchi.ac.in/career/2026/11/26506'||canonicalNotice(x.official_url)==='iimranchi.ac.in/career/2026/11/26141'))return false;
   if(view==='closed'&&noticeState(o)!=='closed')return false;
   if(view==='active'&&!r.manual&&(!academicTeachingRole(o)||!relevantToFocus(o)))return false;
   if(cat==='srd'?!isSRD(o):cat&&o.category!==cat)return false;
