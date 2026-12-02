@@ -229,12 +229,19 @@ def record_run(source, status, found=0, inserted=0, error=None):
     })
 
 def persist(rows):
-    if not rows:
-        return 0
-    # Do not overwrite human-reviewed records. Ignore duplicates on official_url.
-    result = api_request("opportunities?on_conflict=official_url", method="POST",
-                payload=rows, headers={"Prefer": "resolution=ignore-duplicates,return=representation"})
-    return len(json.loads(result))  # confirmed newly inserted records
+    from urllib.parse import quote
+    inserted=0
+    for row in rows:
+        key=quote(row["official_url"],safe="")
+        existing=json.loads(api_request("opportunities?select=id,status&official_url=eq."+key))
+        if existing:
+            if existing[0]["status"]=="pending":
+                patch={k:v for k,v in row.items() if v is not None and v!="" and k not in ("status","official_url")}
+                api_request("opportunities?id=eq."+quote(str(existing[0]["id"]),safe="")+"&status=eq.pending",method="PATCH",payload=patch)
+        else:
+            result=api_request("opportunities?on_conflict=official_url",method="POST",payload=[row],headers={"Prefer":"resolution=ignore-duplicates,return=representation"})
+            inserted+=len(json.loads(result))
+    return inserted
 
 def main():
     ap = argparse.ArgumentParser()
