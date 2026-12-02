@@ -27,10 +27,11 @@ function academicTeachingRole(o){
  return /\b(professor|faculty|lecturer|teaching|academic associate|research professor|professor of practice)\b/i.test(title);
 }
 function safeUrl(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:null;}catch{return null;}}
-function isSRD(o){return /\b(?:SRD|special recruitment drives?|special recruitment advertisements?|backlog vacancies|backlog recruitment)\b/i.test([o.title,o.description,o.eligibility,o.official_url].join(' ').replace(/[-_]/g,' '));}
+function isSRD(o){return /\b(?:SRD|special recruitment(?: drives?| advertisements?)?|faculty recruitment special drive|backlog vacancies|backlog posts|backlog recruitment|reserved category recruitment)\b/i.test([o.title,o.description,o.eligibility,o.official_url].join(' ').replace(/[-_]/g,' '));}
 for(const [key,name] of Object.entries({...categoryNames,srd:'SRD (Special Recruitment Drive)'})){const opt=el('option',name);opt.value=key;$('category').append(opt);}
 async function load(){
  let errors=[];
+ try{const r=await fetch('collectors/sources.json',{cache:'no-store'});if(r.ok)sourceNames=Object.fromEntries((await r.json()).map(s=>[s.id,s.name]));}catch{}
  if(apiBase&&cfg.publishableKey){
   try{
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
@@ -64,8 +65,9 @@ const storageKey='opportunity-portal-personal-v1';
 let personal={};try{personal=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
 const record=o=>personal[canonicalNotice(o.official_url)]||{};
 function saveRecord(o,patch){const key=canonicalNotice(o.official_url);const next={...personal,[key]:{...record(o),...patch,snapshot:o}};try{localStorage.setItem(storageKey,JSON.stringify(next));personal=next;render();}catch(e){alert('Unable to save changes in this browser: '+e.message);}}
-function organization(o){return o.organizations?.name||o.organization_name||o.organization||canonicalNotice(o.official_url).split('/')[0].split('?')[0]||'Organization not specified';}
-function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(canonicalNotice(o.official_url)==='iimidr.ac.in/advertisement-for-faculty-positions'&&isSRD(o))return 'closed';if(expired(o))return 'closed';if(/\brolling\b/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
+let sourceNames={};
+function organization(o){return o.organizations?.name||o.organization_name||o.organization||sourceNames[o.source_identifier]||canonicalNotice(o.official_url).split('/')[0].split('?')[0]||'Organization not specified';}
+function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(canonicalNotice(o.official_url)==='iimidr.ac.in/advertisement-for-faculty-positions'&&isSRD(o))return 'closed';if(expired(o))return 'closed';if(/\brolling\b|throughout the year|open until filled/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
 function personalSelect(o,values,value,handler,label){const select=el('select');select.setAttribute('aria-label',label);for(const [v,t] of values){const opt=el('option',t);opt.value=v;select.append(opt);}select.value=value;select.addEventListener('change',()=>handler(select.value));return select;}
 function ranchiArchive(o){
  const key=canonicalNotice(o.official_url);
