@@ -173,5 +173,16 @@
     "published_at": null,
     "deadline_at": null,
     "source_identifier": "curated-iimu-rolling"
+  },
+  {
+    "title": "Faculty Recruitment (Special Drive), IIM Raipur",
+    "category": "academic",
+    "location": "Raipur, Chhattisgarh, India",
+    "official_url": "https://iimraipur.ac.in/faculty-recruitment-special-drive/",
+    "description": "Rolling Special Recruitment Drive for faculty positions in Information Systems (Management Information Systems) and other advertised areas. Applications accepted throughout the year and considered periodically.",
+    "eligibility": "SC/ST/NC-OBC/EWS/PwD; see detailed advertisement and eligibility criteria.",
+    "published_at": null,
+    "deadline_at": null,
+    "source_identifier": "curated-iimraipur-srd"
   }
 ]
