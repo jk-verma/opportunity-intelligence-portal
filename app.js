@@ -124,6 +124,15 @@ $('manual-add').addEventListener('submit',e=>{
  saveRecord(o,{manual:true,removed:false,application:state});
  $('manual-add').reset();$('manual-panel').open=false;
 });
+$('export-records').addEventListener('click',()=>{
+ const rows=[['Organization','Position','Category','Deadline','Application status','Removed','URL']];
+ const all=new Map(uniqueListings().map(o=>[canonicalNotice(o.official_url),o]));
+ for(const [key,r] of Object.entries(personal))if(r.snapshot&&!all.has(key))all.set(key,r.snapshot);
+ for(const o of all.values()){const r=record(o);rows.push([organization(o),o.title,o.category,o.deadline_at||noticeState(o),r.application||'not-applied',r.removed?'Yes':'No',o.official_url]);}
+ const csv=rows.map(row=>row.map(v=>{let t=String(v??'');if(/^[=+@\-\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='opportunity-records.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('backup-records').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(personal,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='opportunity-personal-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
  refresh.disabled=true;
