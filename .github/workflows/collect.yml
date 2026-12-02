@@ -10,6 +10,7 @@ on:
       - 'collectors/relevance.py'
       - 'collectors/ai_extract.py'
       - 'collectors/extract.py'
+      - 'collectors/backfill_deadlines.py'
       - 'collectors/export_pending.py'
       - 'collectors/test_*.py'
       - '.github/workflows/collect.yml'
@@ -44,6 +45,12 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python collectors/publish_curated.py
 
+      - name: Backfill missing deadlines from official notices
+        if: (success() || failure()) && steps.tests.outcome == 'success'
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python collectors/backfill_deadlines.py
       - name: Discover candidates and write pending records
         if: (success() || failure()) && steps.tests.outcome == 'success'
         env:
