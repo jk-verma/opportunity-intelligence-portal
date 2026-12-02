@@ -73,7 +73,7 @@ def deadline_fields(text, indian=False):
                 cutoff=time(h,minute)
                 zone=timezone(timedelta(hours=5,minutes=30)) if clock[4].upper()=="IST" else timezone.utc
         return {"deadline_at":datetime.combine(datetime.fromisoformat(day).date(),cutoff,zone).isoformat()}
-    if re.search(r"\b(?:rolling (?:advertisement|recruitment|applications?|basis|call)|open until filled|until positions? (?:are|is) filled)\b",text,re.I):
+    if re.search(r"\b(?:rolling (?:advertisement|recruitment|applications?|basis|call)|applications? (?:may be submitted|can be submitted|are accepted|are invited) throughout the year|open until filled|until positions? (?:are|is) filled)\b",text,re.I):
         return {"description":"Rolling recruitment (explicitly stated in notice)."}
     return {}
 
