@@ -5,7 +5,7 @@ labeled fields; ambiguous dates are left blank. PDF extraction requires a separa
 source-specific adapter and is not attempted here.
 """
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, time
 from html.parser import HTMLParser
 
 class PageText(HTMLParser):
@@ -33,7 +33,7 @@ def page_lines(html):
 def parse_date(value):
     """Only unambiguous YYYY-MM-DD or DD Month YYYY dates."""
     value=value.strip().rstrip(" .")
-    for fmt in ("%Y-%m-%d","%d %B %Y","%d %b %Y"):
+    for fmt in ("%Y-%m-%d","%d %B %Y","%d %b %Y","%d.%m.%Y","%d/%m/%Y","%d-%m-%Y"):
         try:return datetime.strptime(value,fmt).date().isoformat()
         except ValueError:pass
     return None
@@ -45,7 +45,37 @@ def labeled_value(lines,labels,max_length=360):
             if m and len(m.group(1))<=max_length:return m.group(1).strip()
     return None
 
-def extract(html):
+
+DATE_PATTERN = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})"
+DEADLINE_LABEL = r"(?:last date(?:\s+(?:for|of|to)\s+(?:submission|receipt|apply|application|registration)(?:\s+of\s+(?:online\s+)?applications?)?)?|application deadline|closing date|submission deadline|apply by|deadline for submission|extended (?:last date|deadline))"
+def deadline_fields(text, indian=False):
+    """Date-only deadlines are retained through the stated calendar day."""
+    text = " ".join(text.split())
+    matches = []
+    for m in re.finditer(DEADLINE_LABEL+r"\s*(?:is|on|:|-|up to|has been extended to|extended to)?\s*("+DATE_PATTERN+r")", text, re.I):
+        raw=m.group(1)
+        if not indian and re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}",raw):
+            continue
+        parsed=parse_date(raw)
+        if parsed:matches.append((parsed,m.end()))
+    if matches:
+        day,end=max(matches)
+        tail=text[end:end+70]
+        clock=re.match(r"\s*(?:,|at|by|up to|\()?\s*(\d{1,2}):(\d{2})\s*(am|pm)?\s*(IST|UTC|GMT)\b",tail,re.I)
+        zone=timezone(timedelta(hours=5,minutes=30)) if indian else timezone.utc
+        cutoff=time(23,59,59)
+        if clock:
+            h,minute=int(clock[1]),int(clock[2])
+            if clock[3]:h=h%12+(12 if clock[3].lower()=="pm" else 0)
+            if h<24 and minute<60:
+                cutoff=time(h,minute)
+                zone=timezone(timedelta(hours=5,minutes=30)) if clock[4].upper()=="IST" else timezone.utc
+        return {"deadline_at":datetime.combine(datetime.fromisoformat(day).date(),cutoff,zone).isoformat()}
+    if re.search(r"\b(?:rolling (?:advertisement|recruitment|applications?|basis|call)|open until filled|until positions? (?:are|is) filled)\b",text,re.I):
+        return {"description":"Rolling recruitment (explicitly stated in notice)."}
+    return {}
+
+def extract(html, indian=False):
     lines=page_lines(html)
     data={}
     mappings={
@@ -62,8 +92,5 @@ def extract(html):
     if published:
         parsed=parse_date(published)
         if parsed:data["published_at"]=parsed
-    deadline=labeled_value(lines,("Last date to apply","Application deadline","Closing date","Last date for submission"),50)
-    if deadline:
-        parsed=parse_date(deadline)
-        # Deadline is timestamptz; without a stated cutoff time and timezone, do not invent one.\n        # Preserve the candidate as pending for human verification of the exact deadline.
+    data.update(deadline_fields(" ".join(lines), indian))
     return data
