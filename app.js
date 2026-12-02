@@ -27,7 +27,8 @@ function academicTeachingRole(o){
  return /\b(professor|faculty|lecturer|teaching|academic associate|research professor|professor of practice)\b/i.test(title);
 }
 function safeUrl(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:null;}catch{return null;}}
-for(const [key,name] of Object.entries(categoryNames)){const opt=el('option',name);opt.value=key;$('category').append(opt);}
+function isSRD(o){return /\b(?:SRD|special recruitment drives?|special recruitment advertisements?|backlog vacancies|backlog recruitment)\b/i.test([o.title,o.description,o.eligibility,o.official_url].join(' ').replace(/[-_]/g,' '));}
+for(const [key,name] of Object.entries({...categoryNames,srd:'SRD (Special Recruitment Drive)'})){const opt=el('option',name);opt.value=key;$('category').append(opt);}
 async function load(){
  let errors=[];
  if(apiBase&&cfg.publishableKey){
@@ -54,7 +55,7 @@ function render(){
  for(const o of verified)if(o&&o.official_url)byUrl.set(o.official_url,{...o,status:'verified'});
  let rows=[...byUrl.values()].filter(o=>{
   if(!academicTeachingRole(o)||!relevantToFocus(o))return false;
-  if(cat&&o.category!==cat)return false;
+  if(cat==='srd'?!isSRD(o):cat&&o.category!==cat)return false;
   if(q&&![o.title,o.organizations?.name,o.location,o.description,o.eligibility,o.qualifications,o.experience_required,o.pay_details].join(' ').toLowerCase().includes(q))return false;
   if(deadline==='active'&&expired(o))return false;
   const days=o.deadline_at?Math.ceil((new Date(o.deadline_at).getTime()-Date.now())/86400000):null;
@@ -73,7 +74,7 @@ function render(){
   const tr=el('tr');
   const title=el('td');title.append(el('strong',o.title||'Untitled advertisement'));
   if(o.organizations?.name)title.append(el('div',o.organizations.name,'table-sub'));
-  title.append(el('div',[categoryNames[o.category]||o.category,o.location].filter(Boolean).join(' · '),'table-sub'));
+  title.append(el('div',[categoryNames[o.category]||o.category,isSRD(o)?'SRD':null,o.location].filter(Boolean).join(' · '),'table-sub'));
   if(o.description){const details=el('details');details.append(el('summary','Details'),el('p',o.description));title.append(details);}
   tr.append(title);
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
