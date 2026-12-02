@@ -87,6 +87,38 @@ function renderSources(){
  }
 }
 function organization(o){return o.organizations?.name||o.organization_name||o.organization||sourceNames[o.source_identifier]||canonicalNotice(o.official_url).split('/')[0].split('?')[0]||'Organization not specified';}
+function driveKey(o){
+ if(o.category!=='academic')return null;
+ const host=canonicalNotice(o.official_url).split('/')[0].split('?')[0];
+ const number=noticeEvidence[canonicalNotice(o.official_url)]?.advertisement_number||String(o.title||'').match(/\b(?:advt\.?|advertisement|notification)\s*(?:no\.?|number|#)\s*[:\-]?\s*([A-Z0-9]+(?:[\/_-][A-Z0-9]+)+)/i)?.[1];
+ if(!number||!/\d/.test(number)||!/[\/_-]/.test(number))return null;
+ return host+'|'+(isSRD(o)?'srd':'regular')+'|'+number.toUpperCase().replace(/\s/g,'');
+}
+function groupDrives(rows){
+ const groups=new Map();
+ for(const o of rows){
+  const key=driveKey(o)||canonicalNotice(o.official_url);
+  const old=groups.get(key);
+  if(!old){groups.set(key,{...o,related_notices:[]});continue;}
+  const score=x=>(x.status==='verified'?4:0)+(dateOf(x.deadline_at)?2:0)+(x.qualifications?1:0);
+  if(score(o)>score(old)){groups.set(key,{...o,related_notices:[old,...old.related_notices]});}
+  else old.related_notices.push(o);
+ }
+ return [...groups.values()];
+}
+function profileAssessment(o){
+ const text=[o.title,o.qualifications,o.eligibility,o.experience_required].join(' ');
+ const notes=[];
+ if(focusTerms.test(text))notes.push('Relevant discipline or expertise mentioned');
+ if(/\b(?:ph\.?\s*d\.?|doctorate|doctoral degree)\b/i.test(text))notes.push('Doctoral qualification mentioned; confirm required discipline');
+ if(/\b(?:deputation|analogous post|pay level|regular service)\b/i.test(text))notes.push('Check service, pay level and proper-channel conditions');
+ if(isSRD(o))notes.push('Check category certificate and reservation conditions');
+ if(/\b(?:years? of|years? experience|post.ph\.?d|minimum experience)\b/i.test(text))notes.push('Compare exact qualifying experience and cut-off date');
+ if(/\b(?:age limit|upper age|maximum age)\b/i.test(text))notes.push('Verify age limit and applicable relaxations');
+ if(o.category==='international')notes.push('Verify nationality, language and professional experience requirements');
+ if(!o.qualifications&&!o.eligibility&&!o.experience_required)return {label:'Eligibility unverified',notes};
+ return {label:'Potential match; verify conditions',notes};
+}
 function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(noticeEvidence[canonicalNotice(o.official_url)]?.state==='closed')return 'closed';if(canonicalNotice(o.official_url)==='iimidr.ac.in/advertisement-for-faculty-positions'&&isSRD(o))return 'closed';if(expired(o))return 'closed';if(dateOf(o.deadline_at))return 'dated';if(noticeEvidence[canonicalNotice(o.official_url)]?.state==='rolling')return 'rolling';if(/\brolling\b|throughout the year|open until filled/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
 function personalSelect(o,values,value,handler,label){const select=el('select');select.setAttribute('aria-label',label);for(const [v,t] of values){const opt=el('option',t);opt.value=v;select.append(opt);}select.value=value;select.addEventListener('change',()=>handler(select.value));return select;}
 function ranchiArchive(o){
@@ -104,12 +136,13 @@ function render(){
  for(const tab of document.querySelectorAll('[data-record-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.recordView===view));
  const all=new Map(uniqueListings().map(o=>[canonicalNotice(o.official_url),o]));
  for(const [key,r] of Object.entries(personal))if(r.snapshot&&!all.has(key))all.set(key,r.snapshot);
+ const appliedDrives=new Set([...all.values()].filter(o=>record(o).application==='applied').map(driveKey).filter(Boolean));
  let rows=[...all.values()].filter(o=>{
   const r=record(o),state=r.application||'not-applied';
   if(view==='removed'){if(!r.removed)return false;}else if(r.removed)return false;
   if(view==='applied'&&state!=='applied')return false;
   if(view==='skipped'&&state!=='skipped')return false;
-  if(view==='active'&&(state!=='not-applied'||noticeState(o)==='closed'||(!r.manual&&ranchiArchive(o))))return false;
+  if(view==='active'&&(state!=='not-applied'||noticeState(o)==='closed'||(!r.manual&&(ranchiArchive(o)||appliedDrives.has(driveKey(o))))))return false;
   if(view==='active'&&!r.manual&&canonicalNotice(o.official_url)==='iimranchi.ac.in/careers'&&[...all.values()].some(x=>canonicalNotice(x.official_url)==='iimranchi.ac.in/career/2026/11/26506'||canonicalNotice(x.official_url)==='iimranchi.ac.in/career/2026/11/26141'))return false;
   if(view==='closed'&&noticeState(o)!=='closed')return false;
   if(view==='active'&&!r.manual&&(sourceDisabled(o)||!academicTeachingRole(o)||!relevantToFocus(o)))return false;
@@ -120,6 +153,7 @@ function render(){
   if(deadline==='soon'&&(days===null||days<0||days>14))return false;
   return true;
  });
+ if(view==='active')rows=groupDrives(rows);
  rows.sort((a,b)=>sort==='organization'?organization(a).localeCompare(organization(b)):sort==='title'?String(a.title).localeCompare(String(b.title)):sort==='deadline'?(dateOf(a.deadline_at)?.getTime()??Infinity)-(dateOf(b.deadline_at)?.getTime()??Infinity):(dateOf(b.published_at)?.getTime()??0)-(dateOf(a.published_at)?.getTime()??0));
  $('results-summary').textContent=rows.length+' relevant listings · focused on IT, AI, analytics, scientific deputation and policy advisory roles';
  const root=$('categories');root.replaceChildren();
@@ -133,10 +167,12 @@ function render(){
   const title=el('td');title.append(el('strong',organization(o)));const url=safeUrl(o.official_url),position=el(url?'a':'div',o.title||'Untitled advertisement','position-link');if(url){position.href=url;position.target='_blank';position.rel='noopener noreferrer';position.title='Open official advertisement';}title.append(position);
   title.append(el('div',[categoryNames[o.category]||o.category,isSRD(o)?'SRD':null,o.location,o.status!=='verified'?'Unverified':null].filter(Boolean).join(' · '),'table-sub'));
   if(o.description){const details=el('details');details.append(el('summary','Details'),el('p',o.description));title.append(details);}
+  if(o.related_notices?.length){const related=el('details');related.append(el('summary','Related official notices ('+o.related_notices.length+')'));for(const n of o.related_notices){const link=el('a',n.title||'Official notice');if(safeUrl(n.official_url)){link.href=n.official_url;link.target='_blank';link.rel='noopener noreferrer';const line=el('div');line.append(link);related.append(line);}}title.append(related);}
   tr.append(title);
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
   if(o.experience_required)eligibility.append(el('div','Experience: '+o.experience_required,'table-sub'));
   if(o.eligibility&&o.qualifications)eligibility.append(el('div',o.qualifications,'table-sub'));
+  const assessment=profileAssessment(o);const assessmentDetails=el('details');assessmentDetails.append(el('summary',assessment.label),el('p',assessment.notes.join('. ')||'Check official eligibility criteria.'));eligibility.append(assessmentDetails);
   const due=el('td');const ns=noticeState(o);due.className='due-'+ns;due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:/\.in(?:\/|$)/i.test(canonicalNotice(o.official_url))?'Asia/Kolkata':'UTC'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':ns==='closed'?'Closed (date unavailable)':'Deadline not yet verified'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed'&&dateOf(o.deadline_at))due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
   
   const action=el('td'),r=record(o);action.append(personalSelect(o,[['not-applied','Not applied'],['applied','Applied'],['skipped','Skipped']],r.application||'not-applied',v=>saveRecord(o,{application:v}),'Application status'));const remove=el('button',r.removed?'↶':'×','remove-record');remove.title=r.removed?'Restore record':'Remove record';remove.setAttribute('aria-label',remove.title);remove.type='button';remove.disabled=!r.removed&&r.application==='applied';remove.addEventListener('click',()=>saveRecord(o,{removed:!r.removed}));const removeCell=el('td');removeCell.append(remove);tr.append(action,removeCell);body.append(tr);

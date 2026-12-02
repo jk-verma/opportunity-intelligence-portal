@@ -270,12 +270,15 @@ def discover(source):
                 item['_irrelevant']=True
                 continue
             item.update(extract(html, indian))
+            adv=re.search(r"\b(?:advt\.?|advertisement|notification)\s*(?:no\.?|number|#)\s*[:\-]?\s*([A-Z0-9]+(?:[\/_-][A-Z0-9]+)+)", " ".join(page_lines(html)), re.I)
+            if adv and re.search(r"\d",adv.group(1)):
+                NOTICE_STATES.setdefault(url,{})["advertisement_number"]=adv.group(1)
             if item.get('deadline_at'):
                 closed=datetime.fromisoformat(item['deadline_at'])<datetime.now(timezone.utc)
                 old=NOTICE_STATES.get(url,{})
                 newer=old.get("deadline_at") and datetime.fromisoformat(item["deadline_at"])>datetime.fromisoformat(old["deadline_at"])
                 if closed or old.get("state")!="closed" or newer:
-                    NOTICE_STATES[url]={'state':'closed' if closed else 'open','deadline_at':item['deadline_at'],'checked_at':datetime.now(timezone.utc).isoformat(),'evidence':'Explicit application deadline'}
+                    NOTICE_STATES[url]={**NOTICE_STATES.get(url,{}),'state':'closed' if closed else 'open','deadline_at':item['deadline_at'],'checked_at':datetime.now(timezone.utc).isoformat(),'evidence':'Explicit application deadline'}
             if SRD.search(item["title"]+" "+url.replace("-"," ")) and source["category"]=="academic" and not ACADEMIC_TEACHING.search(item["title"]):
                 if ACADEMIC_TEACHING.search(" ".join(page_lines(html))):
                     item["title"]="Faculty recruitment – "+item["title"]
@@ -369,7 +372,12 @@ def main():
     health["completed_at"]=None
     failures = 0
     source_errors = 0
+    sources.sort(key=lambda s:health["sources"].get(s["id"],{}).get("checked_at",""))
+    run_start=time.monotonic()
+    processed=0
     for source in sources:
+        if time.monotonic()-run_start>4200:break
+        processed+=1
         if source["category"] not in ALLOWED_CATEGORIES:
             raise ValueError("Unknown category")
         try:
@@ -402,6 +410,9 @@ def main():
             health_path.write_text(json.dumps(health,indent=2)+"\n")
         time.sleep(1)
     health["completed_at"]=datetime.now(timezone.utc).isoformat()
+    health["configured_count"]=len(sources)
+    health["processed_this_run"]=processed
+    health["coverage_complete"]=processed==len(sources)
     if not args.dry_run:
         health_path.write_text(json.dumps(health,indent=2)+"\n")
     print(json.dumps({"source_unavailable": source_errors, "unexpected_failures": failures}))

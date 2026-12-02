@@ -72,7 +72,7 @@ def main():
     started=time.monotonic()
     checked=updated=0
     # Prefer records without previous evidence, then least recently checked.
-    rows.sort(key=lambda r:(bool(r.get("deadline_at")),notices.get(r["official_url"],{}).get("last_attempt_at",notices.get(r["official_url"],{}).get("checked_at",""))))
+    rows.sort(key=lambda r:(notices.get(r["official_url"],{}).get("last_attempt_at",notices.get(r["official_url"],{}).get("checked_at","")),bool(r.get("deadline_at"))))
     for row in rows:
         if time.monotonic()-started>480:break
         url=row["official_url"]
@@ -94,7 +94,7 @@ def main():
             if ev["state"]=="unknown" and previous.get("state") in ("closed","open","rolling"):
                 previous["last_attempt_at"]=now.isoformat()
             else:
-                notices[url]=ev
+                notices[url]={**previous,**ev}
         except Exception as exc:
             notices.setdefault(url,{})["last_attempt_at"]=datetime.now(timezone.utc).isoformat()
             print(json.dumps({"deadline_review_error":url,"error":str(exc)[:200]}))

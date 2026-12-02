@@ -19,6 +19,8 @@ const tests=new Function('window','document','localStorage','URL','assert',code.
   "\nverified=[{official_url:'https://example.edu/job',title:'Test verified',category:'academic'}];"+
   "\nassert.equal(uniqueListings().length,1);assert.equal(uniqueListings()[0].status,'verified');"+
   "\nassert.notEqual(canonicalNotice('https://example.edu/job?id=1'),canonicalNotice('https://example.edu/job?id=2'));"+
+  "\nassert.equal(groupDrives([{category:'academic',title:'Faculty Advertisement No. 12/2026',official_url:'https://example.edu/a'},{category:'academic',title:'Faculty Advertisement No. 12/2026',official_url:'https://example.edu/b'}]).length,1);"+
+  "\nassert.equal(groupDrives([{category:'academic',title:'Faculty Advertisement No. 12/2026',official_url:'https://example.edu/a'},{category:'academic',title:'SRD Faculty Advertisement No. 12/2026',official_url:'https://example.edu/b'}]).length,2);"+
   "\nassert.equal(isSRD({title:'Faculty Recruitment Special Drive'}),true);");
 tests({OPPORTUNITY_PORTAL_CONFIG:{}},{createElement:node,getElementById:node},{getItem:()=>null},URL,assert);
 console.log('Frontend regression checks passed.');

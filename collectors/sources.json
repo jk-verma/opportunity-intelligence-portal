@@ -3258,5 +3258,21 @@
       "ict"
     ],
     "follow_recruitment": true
+  },
+  {
+    "id": "nit-vnit",
+    "name": "VNIT Nagpur",
+    "category": "academic",
+    "url": "https://vnit.ac.in/",
+    "include": [
+      "faculty",
+      "professor",
+      "recruitment",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true
   }
 ]
