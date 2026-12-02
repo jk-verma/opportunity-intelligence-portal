@@ -141,6 +141,24 @@ def candidate_link(href, label, source):
         "source_identifier": source["id"],
     }
 
+
+NOTICE_STATES={}
+def table_states(html,base):
+    """Only use explicit status cells on the same row as an advertisement link."""
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>",html,re.I|re.S):
+        cells=[" ".join(page_lines(c)).strip().lower() for c in re.findall(r"<td\b[^>]*>(.*?)</td>",tr,re.I|re.S)]
+        if not cells:continue
+        closed=any(c in ("close","closed","withdrawn","expired") for c in cells)
+        opened=any(c in ("open","active","accepting applications") for c in cells)
+        if not closed and not opened:continue
+        parser=Links()
+        parser.feed(tr)
+        for href,label in parser.links:
+            if not re.search(r"faculty|professor|recruitment|advertisement|advt|vacancy|special drive",label,re.I):continue
+            url=urldefrag(urljoin(base,href))[0]
+            if urlparse(url).scheme=="https":
+                NOTICE_STATES[url]={"state":"closed" if closed else "open","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Official recruitment table status"}
+
 def discover(source):
     page=source["url"]
     if not permitted(page):
@@ -157,6 +175,7 @@ def discover(source):
         visited.add(current.rstrip("/"))
         parser=Links()
         parser.feed(html)
+        table_states(html,current)
         # RSS/Atom feeds can provide positions even where HTML is unavailable.
         if html.lstrip().startswith(("<?xml","<rss","<feed")):
             import xml.etree.ElementTree as ET
@@ -220,9 +239,14 @@ def discover(source):
             else:
                 html=get(url)
             if explicitly_closed(html):
+                NOTICE_STATES[url]={"state":"closed","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Explicit closure statement on notice"}
                 item['_irrelevant']=True
                 continue
             item.update(extract(html, indian))
+            if item.get('deadline_at'):
+                closed=datetime.fromisoformat(item['deadline_at'])<datetime.now(timezone.utc)
+                if closed or NOTICE_STATES.get(url,{}).get('state')!='closed':
+                    NOTICE_STATES[url]={'state':'closed' if closed else 'open','deadline_at':item['deadline_at'],'checked_at':datetime.now(timezone.utc).isoformat(),'evidence':'Explicit application deadline'}
             if SRD.search(item["title"]+" "+url.replace("-"," ")) and source["category"]=="academic" and not ACADEMIC_TEACHING.search(item["title"]):
                 if ACADEMIC_TEACHING.search(" ".join(page_lines(html))):
                     item["title"]="Faculty recruitment – "+item["title"]
@@ -301,6 +325,14 @@ def main():
     if not args.dry_run:
         # Check DB permissions before contacting external sources.
         api_request("collection_runs?select=id&limit=1")
+    health_path=ROOT.parent/"collection-health.json"
+    health={"sources":{},"notices":{}}
+    try:
+        health=json.loads(health_path.read_text())
+        NOTICE_STATES.update(health.get("notices",{}))
+    except (OSError,ValueError):pass
+    health["started_at"]=datetime.now(timezone.utc).isoformat()
+    health["completed_at"]=None
     failures = 0
     source_errors = 0
     for source in sources:
@@ -308,6 +340,7 @@ def main():
             raise ValueError("Unknown category")
         try:
             candidates = discover(source)
+            health["sources"][source["id"]]={"status":"scanned","count":len(candidates),"checked_at":datetime.now(timezone.utc).isoformat()}
             print(json.dumps({"source": source["id"], "candidate_count": len(candidates), "candidates": candidates[:5]}))
             if not args.dry_run:
                 inserted = persist(candidates)
@@ -315,19 +348,27 @@ def main():
         except (HTTPError, URLError, TimeoutError) as exc:
             # Individual official sites can be temporarily unreachable from GitHub runners.
             source_errors += 1
+            health['sources'][source['id']]={'status':'unavailable','count':None,'checked_at':datetime.now(timezone.utc).isoformat()}
             print(f"Source temporarily unavailable: {source['id']}: {exc}", file=sys.stderr)
             if not args.dry_run:
                 record_run(source, "failed", error=f"Source unreachable: {exc}")
         except Exception as exc:
             # Database, parsing, or unexpected errors still fail the workflow.
             failures += 1
+            health['sources'][source['id']]={'status':'failed','count':None,'checked_at':datetime.now(timezone.utc).isoformat()}
             print(f"Collector {source['id']} failed: {exc}", file=sys.stderr)
             if not args.dry_run:
                 try:
                     record_run(source, "failed", error=str(exc))
                 except Exception as log_exc:
                     print(f"Logging failed: {log_exc}", file=sys.stderr)
+        if not args.dry_run:
+            health["notices"]=NOTICE_STATES
+            health_path.write_text(json.dumps(health,indent=2)+"\n")
         time.sleep(1)
+    health["completed_at"]=datetime.now(timezone.utc).isoformat()
+    if not args.dry_run:
+        health_path.write_text(json.dumps(health,indent=2)+"\n")
     print(json.dumps({"source_unavailable": source_errors, "unexpected_failures": failures}))
     if failures:
         sys.exit(f"{failures} collector(s) failed")
