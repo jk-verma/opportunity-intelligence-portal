@@ -18,6 +18,11 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(parse_date("11/12/2026",True),"2026-12-11")
         self.assertEqual(extract("<p>Deadline : Dec 25, 2026</p>")["deadline_at"],"2026-12-25T23:59:59+00:00")
         self.assertEqual(extract("<p>Last date: 11/12/2026</p>",True)["deadline_at"],"2026-12-11T23:59:59+05:30")
+    def test_additional_deadline_formats(self):
+        self.assertEqual(extract("<p>Last date for submission of online application is 21st December 2026</p>",True)["deadline_at"],"2026-12-21T23:59:59+05:30")
+        self.assertEqual(extract("<p>Apply on or before 17 December 2026</p>",True)["deadline_at"],"2026-12-17T23:59:59+05:30")
+        self.assertEqual(extract("<table><tr><td>Closing date</td><td>December 25, 2026</td></tr></table>")["deadline_at"],"2026-12-25T23:59:59+00:00")
+        self.assertNotIn("deadline_at",extract("<p>Advertisement date: 21 December 2026</p>"))
     def test_ignore_navigation(self):
         self.assertNotIn("eligibility",extract("<nav><p>Eligibility: menu item</p></nav>"))
 
