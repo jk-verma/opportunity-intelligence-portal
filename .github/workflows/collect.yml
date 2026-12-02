@@ -8,6 +8,7 @@ on:
       - 'collectors/sources.json'
       - 'collectors/manage_sources.py'
       - 'collectors/collect.py'
+      - 'collectors/source_policy.py'
       - 'collectors/rendering.py'
       - 'collectors/un_adapter.py'
       - 'collectors/relevance.py'

@@ -27,6 +27,12 @@ class CandidateLinkTests(unittest.TestCase):
         self.assertIsNotNone(item)
         self.assertEqual(item["status"], "pending")
         self.assertEqual(item["category"], "academic")
+    def test_no_congratulations_or_profiles(self):
+        self.assertIsNone(candidate_link("/congratulations-dr-amarnath-hegde-associate-professor", "Congratulations Dr. Amarnath Hegde Associate Professor", ACADEMIC))
+        self.assertIsNone(candidate_link("/faculty/faculty-directory/person", "Associate Professor Information Systems", ACADEMIC))
+        self.assertIsNone(candidate_link("/faculty-recruitment-special-drive-archieved/", "Archived Faculty Positions", ACADEMIC))
+        self.assertIsNone(candidate_link("/notice.pdf", "Policy for Appointment of Adjunct Faculty", ACADEMIC))
+        self.assertIsNone(candidate_link("/faculty-positions", "Faculty Positions", {**ACADEMIC,"url":"https://www.iima.ac.in/"}))
     def test_no_invented_dates(self):
         item = candidate_link("/files/faculty-notice.pdf", "Faculty recruitment notification 2026", ACADEMIC)
         self.assertNotIn("deadline_at", item)

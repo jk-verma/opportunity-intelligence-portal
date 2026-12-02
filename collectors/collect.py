@@ -20,6 +20,7 @@ from relevance import relevant
 from manage_sources import enabled
 from rendering import rendered_html, pdf_html
 from un_adapter import un_rows
+from source_policy import excluded, portal, excluded_heading, application_evidence, scoped_links
 SCAN_PARTIAL=set()
 
 USER_AGENT = "OpportunityIntelligencePortal/0.1 (public opportunity discovery; contact via GitHub)"
@@ -110,6 +111,7 @@ def candidate_link(href, label, source):
     if not 3 <= len(label) <= 220:
         return None
     lower = label.casefold()
+    if excluded(urljoin(source['url'],href),label) or not portal(source['url'],source['category'],source['id']):return None
     srd=bool(SRD.search(label+' '+href.replace('-',' ').replace('_',' ')))
     if re.search(r"interview schedule|announcement of seminar|shortlisted candidates|list of shortlisted|application form|result of recruitment",lower):
         return None
@@ -196,8 +198,11 @@ def discover(source):
         cached_pages[current]=html
         parser=Links()
         parser.feed(html)
-        table_states(html,current)
-        if root_host=='careers.un.org':
+        is_portal=portal(current,source["category"],source["id"] if current==page else "")
+        if is_portal and excluded_heading(html):continue
+        if is_portal:table_states(html,current)
+        parser.links=scoped_links(html,parser.links)
+        if is_portal and root_host=='careers.un.org':
             for row in un_rows(html,source):found[row['official_url']]=row
         # RSS/Atom feeds can provide positions even where HTML is unavailable.
         if html.lstrip().startswith(("<?xml","<rss","<feed")):
@@ -213,17 +218,19 @@ def discover(source):
                         parser.links.append((link.get("href") or link.text or "",title.text or ""))
             except ET.ParseError as exc:
                 print(f"Unable to parse feed {current}: {exc}",file=sys.stderr)
-        context={**source,"url":current}
-        for href,label in parser.links:
+        context={**source,"url":current,"id":source["id"] if current==page else ""}
+        for href,label in (parser.links if is_portal else []):
             candidate=candidate_link(href,label,context)
-            if candidate:found[candidate["official_url"]]=candidate
+            if candidate:
+                candidate["source_identifier"]=source["id"]
+                found.setdefault(candidate["official_url"],candidate)
         lines=page_lines(html)
         heading=re.search(r"<h[12]\b[^>]*>(.*?)</h[12]>",html,re.I|re.S)
         fields=extract(html,indian)
-        if heading:
+        if heading and is_portal:
             title=" ".join(page_lines(heading.group(1)))
             body=" ".join(lines)
-            if (fields.get("deadline_at") or fields.get("description")) and (re.search(r"applications?|apply|vacancy|recruitment",body,re.I)) and relevant(title,source["category"],body) and not explicitly_closed(html) and not re.search(r"archiv|archiev|past vacancies",current,re.I):
+            if (fields.get("deadline_at") or fields.get("description")) and (re.search(r"applications?|apply|vacancy|recruitment",body,re.I)) and relevant(title,source["category"],body) and not explicitly_closed(html) and not excluded(current,title):
                 found[current]={"title":title,"category":source["category"],"official_url":current,"status":"pending","source_identifier":source["id"],**fields}
         if depth>=2 or not source.get("follow_recruitment"):continue
         links=sorted(parser.links,key=lambda p:(not bool(SRD.search(p[1]+" "+p[0])),not bool(re.search(r"recruitment|vacanc|career|jobs",p[1],re.I))))
@@ -234,8 +241,8 @@ def discover(source):
             host=(parsed.hostname or "").removeprefix("www.").lower()
             if parsed.scheme!="https" or not (host==root_host or host.endswith("."+root_host)):continue
             if sub.rstrip("/") in visited or any(q[0].rstrip("/")==sub.rstrip("/") for q in queue):continue
-            if parsed.path.lower().endswith(DOCUMENT_SUFFIXES) or re.search(r"archiv|archiev|interview|shortlist|login|register",sub,re.I):continue
-            if not re.search(r"recruitment|career|vacanc|job openings|special drive|backlog|\bsrd\b",label+" "+parsed.path.replace("-"," "),re.I):continue
+            if parsed.path.lower().endswith(DOCUMENT_SUFFIXES) or excluded(sub,label) or re.search(r"interview|shortlist|login|register",sub,re.I):continue
+            if not portal(sub,source["category"]):continue
             if len(visited)+len(queue)>=10:break
             try:
                 if permitted(sub):queue.append((sub,get(sub),depth+1))
@@ -268,6 +275,10 @@ def discover(source):
                 html=cached_pages.get(url) or get(url)
                 if source.get("render") and len(" ".join(page_lines(html)))<500:
                     html=rendered_html(url,USER_AGENT,permitted) or html
+            if excluded_heading(html):
+                NOTICE_STATES[url]={**NOTICE_STATES.get(url,{}),"state":"excluded","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Non-recruitment or archive heading"}
+                item["_irrelevant"]=True
+                continue
             if explicitly_closed(html):
                 NOTICE_STATES[url]={**NOTICE_STATES.get(url,{}),"state":"closed","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Explicit closure statement on notice"}
                 item['_irrelevant']=True
@@ -278,6 +289,8 @@ def discover(source):
                 from datetime import time as clock_time
                 date=datetime.fromisoformat(detail['deadline_at']).date()
                 detail['deadline_at']=datetime.combine(date,clock_time(23,59,59),ZoneInfo('America/New_York')).isoformat()
+            if not application_evidence(html,detail) and not item.get("deadline_at"):continue
+            item["_notice_checked"]=True
             item.update(detail)
             adv=re.search(r"\b(?:advt\.?|advertisement|notification)\s*(?:no\.?|number|#)\s*[:\-]?\s*([A-Z0-9]+(?:[\/_-][A-Z0-9]+)+)", " ".join(page_lines(html)), re.I)
             if adv and re.search(r"\d",adv.group(1)):
@@ -313,7 +326,7 @@ def discover(source):
                 if provider:print(json.dumps({'ai_enrichment_provider':provider,'url':url}))
         except Exception as exc:
             print(f"Could not inspect advertisement detail {url}: {exc}", file=sys.stderr)
-    return [item for item in candidates if NOTICE_STATES.get(item["official_url"],{}).get("state")!="closed" and not (item.get("deadline_at") and datetime.fromisoformat(item["deadline_at"]) < datetime.now(timezone.utc)) and not item.pop("_irrelevant",False) and (item.pop("_relevant_evidence",False) or relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility","")))]
+    return [item for item in candidates if item.pop("_notice_checked",False) and NOTICE_STATES.get(item["official_url"],{}).get("state") not in ("closed","excluded") and not (item.get("deadline_at") and datetime.fromisoformat(item["deadline_at"]) < datetime.now(timezone.utc)) and not item.pop("_irrelevant",False) and (item.pop("_relevant_evidence",False) or relevant(item["title"],item["category"],item.get("description",""),item.get("qualifications",""),item.get("eligibility","")))]
 
 def api_request(path, method="GET", payload=None, headers=None):
     base = os.environ["SUPABASE_URL"].rstrip("/")
