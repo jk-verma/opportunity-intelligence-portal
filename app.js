@@ -3,7 +3,7 @@ const cfg=window.OPPORTUNITY_PORTAL_CONFIG||{};
 const $=id=>document.getElementById(id);
 const categoryNames={academic:'Academic careers',government:'Government & deputation',international:'International organizations',research:'Funded research',consultancy:'Consultancy projects',awards:'Awards & fellowships'};
 const apiBase=(cfg.url||'').replace(/\/$/,'');
-let verified=[],pending=[],noticeEvidence={},scanHealth=null;
+let verified=[],pending=[],noticeEvidence={},scanHealth=null,sourceRegistry=[];
 function el(tag,value,className){const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);if(className)n.className=className;return n;}
 function dateOf(value){if(!value)return null;const d=new Date(value);return Number.isNaN(d.getTime())?null:d;}
 function expired(o){const d=dateOf(o.deadline_at);return !!d&&d.getTime()<Date.now();}
@@ -32,12 +32,12 @@ for(const [key,name] of Object.entries({...categoryNames,srd:'SRD (Special Recru
 async function load(){
  let errors=[];
  try{const r=await fetch('collection-health.json',{cache:'no-store'});if(r.ok){scanHealth=await r.json();noticeEvidence=Object.fromEntries(Object.entries(scanHealth.notices||{}).map(([url,v])=>[canonicalNotice(url),v]));}}catch{}
- try{const r=await fetch('collectors/sources.json',{cache:'no-store'});if(r.ok)sourceNames=Object.fromEntries((await r.json()).map(s=>[s.id,s.name]));}catch{}
+ try{const r=await fetch('collectors/sources.json',{cache:'no-store'});if(r.ok){sourceRegistry=await r.json();sourceNames=Object.fromEntries(sourceRegistry.map(s=>[s.id,s.name]));renderSources();}}catch{}
  if(apiBase&&cfg.publishableKey){
   try{
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
    let response;
-   try{response=await fetch(apiBase+'/rest/v1/opportunities?select=id,title,category,location,description,eligibility,qualifications,experience_required,pay_details,published_at,deadline_at,official_url,organizations(name)&status=eq.verified&order=published_at.desc.nullslast&limit=1000',{headers:{apikey:cfg.publishableKey},signal:controller.signal});}finally{clearTimeout(timeout);}
+   try{response=await fetch(apiBase+'/rest/v1/opportunities?select=id,title,category,location,description,eligibility,qualifications,experience_required,pay_details,published_at,deadline_at,official_url,source_identifier,organizations(name)&status=eq.verified&order=published_at.desc.nullslast&limit=1000',{headers:{apikey:cfg.publishableKey},signal:controller.signal});}finally{clearTimeout(timeout);}
    if(!response.ok)throw new Error('Supabase HTTP '+response.status);
    const data=await response.json();verified=Array.isArray(data)?data:[];
   }catch(e){errors.push('Verified listings unavailable: '+e.message);}
@@ -48,6 +48,7 @@ async function load(){
   else errors.push('Discovered listings not yet published');
  }catch(e){errors.push('Discovered listings unavailable: '+e.message);}
  const sources=Object.values(scanHealth?.sources||{}),unavailable=sources.filter(x=>x.status!=='scanned').length;
+ renderSources();
  const last=scanHealth?.completed_at?new Date(scanHealth.completed_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):null;
  if($('scan-health'))$('scan-health').textContent=last?'Last collection: '+last+' IST · '+(sources.length-unavailable)+' scanned · '+unavailable+' unavailable/failed':'Collection health not yet published';
  $('status').textContent=errors.length?errors.join(' · '):'Listings loaded from published collection. Verify every notice before applying.';
@@ -71,6 +72,20 @@ let personal={};try{personal=JSON.parse(localStorage.getItem(storageKey)||'{}')|
 const record=o=>personal[canonicalNotice(o.official_url)]||{};
 function saveRecord(o,patch){const key=canonicalNotice(o.official_url);const next={...personal,[key]:{...record(o),...patch,snapshot:o}};try{localStorage.setItem(storageKey,JSON.stringify(next));personal=next;render();}catch(e){alert('Unable to save changes in this browser: '+e.message);}}
 let sourceNames={};
+function sourceDisabled(o){
+ const direct=sourceRegistry.find(s=>s.id===o.source_identifier);
+ if(direct&&direct.enabled===false)return true;
+ try{const host=new URL(o.official_url).hostname.replace(/^www\./,'');const matches=sourceRegistry.filter(s=>{const h=new URL(s.url).hostname.replace(/^www\./,'');return host===h||host.endsWith('.'+h);});return matches.length>0&&matches.every(s=>s.enabled===false);}catch{return false;}
+}
+function renderSources(){
+ const root=$('source-list');if(!root)return;root.replaceChildren();
+ const q=($('source-search')?.value||'').trim().toLowerCase();
+ const enabled=sourceRegistry.filter(s=>s.enabled!==false).length;
+ $('source-count').textContent=enabled+' enabled / '+sourceRegistry.length+' configured';
+ for(const s of sourceRegistry.filter(s=>[s.name,s.id,s.url,s.category].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name))){
+  const tr=el('tr');const name=el('td',s.name);name.append(el('div',s.id,'table-sub'));const site=el('a','Official source');const url=safeUrl(s.url);if(url){site.href=url;site.target='_blank';site.rel='noopener noreferrer';}name.append(site);const host=el('td',new URL(s.url).hostname.replace(/^www\./,''));const status=el('td',s.enabled===false?'Disabled':'Enabled');const health=scanHealth?.sources?.[s.id];if(health&&s.enabled!==false)status.append(el('div',health.status+' · '+(health.count??'–')+' found','table-sub'));const copy=el('button','Copy ID');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(s.id);copy.textContent='Copied';}catch{prompt('Source ID',s.id);}});const action=el('td');action.append(copy);tr.append(name,host,status,action);root.append(tr);
+ }
+}
 function organization(o){return o.organizations?.name||o.organization_name||o.organization||sourceNames[o.source_identifier]||canonicalNotice(o.official_url).split('/')[0].split('?')[0]||'Organization not specified';}
 function noticeState(o){const r=record(o);if(r.notice)return r.notice;if(noticeEvidence[canonicalNotice(o.official_url)]?.state==='closed')return 'closed';if(canonicalNotice(o.official_url)==='iimidr.ac.in/advertisement-for-faculty-positions'&&isSRD(o))return 'closed';if(expired(o))return 'closed';if(dateOf(o.deadline_at))return 'dated';if(noticeEvidence[canonicalNotice(o.official_url)]?.state==='rolling')return 'rolling';if(/\brolling\b|throughout the year|open until filled/i.test([o.title,o.description,o.eligibility].join(' ')))return 'rolling';return dateOf(o.deadline_at)?'dated':'unknown';}
 function personalSelect(o,values,value,handler,label){const select=el('select');select.setAttribute('aria-label',label);for(const [v,t] of values){const opt=el('option',t);opt.value=v;select.append(opt);}select.value=value;select.addEventListener('change',()=>handler(select.value));return select;}
@@ -97,7 +112,7 @@ function render(){
   if(view==='active'&&(state!=='not-applied'||noticeState(o)==='closed'||(!r.manual&&ranchiArchive(o))))return false;
   if(view==='active'&&!r.manual&&canonicalNotice(o.official_url)==='iimranchi.ac.in/careers'&&[...all.values()].some(x=>canonicalNotice(x.official_url)==='iimranchi.ac.in/career/2026/11/26506'||canonicalNotice(x.official_url)==='iimranchi.ac.in/career/2026/11/26141'))return false;
   if(view==='closed'&&noticeState(o)!=='closed')return false;
-  if(view==='active'&&!r.manual&&(!academicTeachingRole(o)||!relevantToFocus(o)))return false;
+  if(view==='active'&&!r.manual&&(sourceDisabled(o)||!academicTeachingRole(o)||!relevantToFocus(o)))return false;
   if(cat==='srd'?!isSRD(o):cat&&o.category!==cat)return false;
   if(q&&![o.title,organization(o),o.location,o.description,o.eligibility,o.qualifications,o.experience_required,o.pay_details].join(' ').toLowerCase().includes(q))return false;
   if(deadline==='active'&&noticeState(o)==='closed')return false;
@@ -122,7 +137,7 @@ function render(){
   const eligibility=el('td',o.eligibility||o.qualifications||'See advertisement');
   if(o.experience_required)eligibility.append(el('div','Experience: '+o.experience_required,'table-sub'));
   if(o.eligibility&&o.qualifications)eligibility.append(el('div',o.qualifications,'table-sub'));
-  const due=el('td');const ns=noticeState(o);due.className='due-'+ns;due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:/\.in(?:\/|$)/i.test(canonicalNotice(o.official_url))?'Asia/Kolkata':'UTC'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':ns==='closed'?'Closed (date unavailable)':'Deadline not yet verified'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed')due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
+  const due=el('td');const ns=noticeState(o);due.className='due-'+ns;due.append(el('div',dateOf(o.deadline_at)?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:/\.in(?:\/|$)/i.test(canonicalNotice(o.official_url))?'Asia/Kolkata':'UTC'}).format(dateOf(o.deadline_at)):ns==='rolling'?'Rolling':ns==='closed'?'Closed (date unavailable)':'Deadline not yet verified'),personalSelect(o,[['','Automatic'],['rolling','Rolling'],['closed','Closed'],['unknown','Unknown']],record(o).notice||'',v=>saveRecord(o,{notice:v}),'Deadline status'));if(ns==='closed'&&dateOf(o.deadline_at))due.append(el('div','Closed','table-sub'));tr.append(eligibility,el('td',o.pay_details||'See advertisement'),due);
   
   const action=el('td'),r=record(o);action.append(personalSelect(o,[['not-applied','Not applied'],['applied','Applied'],['skipped','Skipped']],r.application||'not-applied',v=>saveRecord(o,{application:v}),'Application status'));const remove=el('button',r.removed?'↶':'×','remove-record');remove.title=r.removed?'Restore record':'Remove record';remove.setAttribute('aria-label',remove.title);remove.type='button';remove.disabled=!r.removed&&r.application==='applied';remove.addEventListener('click',()=>saveRecord(o,{removed:!r.removed}));const removeCell=el('td');removeCell.append(remove);tr.append(action,removeCell);body.append(tr);
  }
@@ -135,7 +150,7 @@ $('manual-add').addEventListener('submit',e=>{
  const url=safeUrl($('manual-url').value.trim());if(!url){alert('Enter a valid HTTPS advertisement URL.');return;}
  const key=canonicalNotice(url),existing=uniqueListings().find(o=>canonicalNotice(o.official_url)===key)||personal[key]?.snapshot;
  const o=existing||{official_url:url,title:$('manual-title').value.trim(),organization_name:$('manual-org').value.trim(),category:$('manual-category').value,status:'pending'};
- const state=$('manual-state').value;
+ const state=existing&&record(existing).application==='applied'?'applied':$('manual-state').value;
  $('application-view').value=state==='not-applied'?'all':state;
  $('search').value='';$('category').value='';$('deadline').value='all';
  saveRecord(o,{manual:true,removed:false,application:state});
@@ -150,6 +165,22 @@ $('export-records').addEventListener('click',()=>{
  const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='opportunity-records.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $('backup-records').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(personal,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='opportunity-personal-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('source-search')?.addEventListener('input',renderSources);
+$('restore-records')?.addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>5000000)throw new Error('Backup file is too large');
+  const raw=JSON.parse(await file.text());
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('Invalid backup');
+  const merged={...personal};let added=0;
+  for(const [key,r] of Object.entries(raw)){
+   if(!r||typeof r!=='object'||!r.snapshot||!safeUrl(r.snapshot.official_url)||key!==canonicalNotice(r.snapshot.official_url)||!['not-applied','applied','skipped',undefined].includes(r.application))continue;
+   if(Object.hasOwn(merged,key))continue;
+   merged[key]={application:r.application||'not-applied',removed:r.removed===true,manual:r.manual===true,notice:['rolling','closed','unknown'].includes(r.notice)?r.notice:'',snapshot:r.snapshot};added++;
+  }
+  localStorage.setItem(storageKey,JSON.stringify(merged));personal=merged;render();alert(added+' personal records restored. Existing decisions preserved.');
+ }catch(err){alert('Could not restore backup: '+err.message);}finally{e.target.value='';}
+});
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
  refresh.disabled=true;
