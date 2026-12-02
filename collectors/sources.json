@@ -479,5 +479,17 @@
       "technology",
       "applications"
     ]
+  },
+  {
+    "id": "iimu-faculty",
+    "name": "IIM Udaipur faculty",
+    "category": "academic",
+    "url": "https://faculty.iimu.ac.in/",
+    "include": [
+      "faculty",
+      "recruitment",
+      "special recruitment drive",
+      "professor"
+    ]
   }
 ]
