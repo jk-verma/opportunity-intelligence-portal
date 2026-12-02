@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse, urldefrag
 from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
 from pathlib import Path
-from extract import extract, page_lines, deadline_fields
+from extract import extract, page_lines, deadline_fields, explicitly_closed
 from ai_extract import enrich
 from relevance import relevant
 
@@ -136,7 +136,8 @@ def discover(source):
     if not permitted(page):
         return []
     parser = Links()
-    parser.feed(get(page))
+    landing_html=get(page)
+    parser.feed(landing_html)
     found = {}
     for href, label in parser.links:
         candidate = candidate_link(href, label, source)
@@ -162,6 +163,13 @@ def discover(source):
                     candidate=candidate_link(urljoin(sub,h),l,{**source,"url":sub})
                     if candidate:found[candidate["official_url"]]=candidate
             except (HTTPError,URLError,TimeoutError,ValueError):continue
+    # A self-contained recruitment page can be an advertisement without a PDF.
+    landing_fields=extract(landing_html,(urlparse(page).hostname or "").endswith(".in"))
+    heading=re.search(r"<h1\b[^>]*>(.*?)</h1>",landing_html,re.I|re.S)
+    if heading and (landing_fields.get("deadline_at") or landing_fields.get("description")) and (landing_fields.get("qualifications") or landing_fields.get("eligibility")):
+        title=" ".join(page_lines(heading.group(1)))
+        if relevant(title,source["category"]," ".join(page_lines(landing_html))) and not explicitly_closed(landing_html):
+            found[page]={"title":title,"category":source["category"],"official_url":page,"status":"pending","source_identifier":source["id"],**landing_fields}
     candidates = list(found.values())[:40]
     indian = (urlparse(page).hostname or "").endswith(".in")
     for item in candidates:
@@ -183,6 +191,9 @@ def discover(source):
                 continue
             else:
                 html=get(url)
+            if explicitly_closed(html):
+                item['_irrelevant']=True
+                continue
             item.update(extract(html, indian))
             if not relevant(item["title"], item["category"], " ".join(page_lines(html))):
                 item["_irrelevant"]=True
