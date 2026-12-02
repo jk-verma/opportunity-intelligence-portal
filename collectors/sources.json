@@ -3274,5 +3274,47 @@
       "backlog"
     ],
     "follow_recruitment": true
+  },
+  {
+    "id": "itu-professional",
+    "name": "ITU",
+    "url": "https://jobs.itu.int/go/International-Professional/8942355/",
+    "category": "international",
+    "include": [
+      "faculty",
+      "professor",
+      "advertisement",
+      "recruitment",
+      "information",
+      "software",
+      "data",
+      "technology",
+      "consultant",
+      "specialist",
+      "officer",
+      "advisor"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "cuhp-careers",
+    "name": "Central University of Himachal Pradesh",
+    "url": "https://www.cuhimachal.ac.in/index.php/job",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "advertisement",
+      "recruitment",
+      "information",
+      "software",
+      "data",
+      "technology",
+      "consultant",
+      "specialist",
+      "officer",
+      "advisor"
+    ],
+    "follow_recruitment": true
   }
 ]

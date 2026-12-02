@@ -58,6 +58,10 @@ def find_deadline(url,title):
             doc=read_notice(next(iter(pdfs)))
             if doc:fields=deadline_fields(" ".join(page_lines(doc)),indian)
     if not fields:fields=deadline_fields(title,indian)
+    if fields.get("deadline_at") and (urlparse(url).hostname or "").lower()=="careers.un.org":
+        from zoneinfo import ZoneInfo
+        from datetime import time as clock_time
+        fields["deadline_at"]=datetime.combine(datetime.fromisoformat(fields["deadline_at"]).date(),clock_time(23,59,59),ZoneInfo("America/New_York")).isoformat()
     if explicitly_closed(html):fields["closed"]=True
     return fields
 

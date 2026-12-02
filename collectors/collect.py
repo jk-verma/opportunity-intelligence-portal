@@ -19,6 +19,7 @@ from ai_extract import enrich
 from relevance import relevant
 from manage_sources import enabled
 from rendering import rendered_html, pdf_html
+from un_adapter import un_rows
 SCAN_PARTIAL=set()
 
 USER_AGENT = "OpportunityIntelligencePortal/0.1 (public opportunity discovery; contact via GitHub)"
@@ -196,6 +197,8 @@ def discover(source):
         parser=Links()
         parser.feed(html)
         table_states(html,current)
+        if root_host=='careers.un.org':
+            for row in un_rows(html,source):found[row['official_url']]=row
         # RSS/Atom feeds can provide positions even where HTML is unavailable.
         if html.lstrip().startswith(("<?xml","<rss","<feed")):
             import xml.etree.ElementTree as ET
@@ -269,7 +272,13 @@ def discover(source):
                 NOTICE_STATES[url]={**NOTICE_STATES.get(url,{}),"state":"closed","checked_at":datetime.now(timezone.utc).isoformat(),"evidence":"Explicit closure statement on notice"}
                 item['_irrelevant']=True
                 continue
-            item.update(extract(html, indian))
+            detail=extract(html, indian)
+            if root_host=='careers.un.org' and detail.get('deadline_at'):
+                from zoneinfo import ZoneInfo
+                from datetime import time as clock_time
+                date=datetime.fromisoformat(detail['deadline_at']).date()
+                detail['deadline_at']=datetime.combine(date,clock_time(23,59,59),ZoneInfo('America/New_York')).isoformat()
+            item.update(detail)
             adv=re.search(r"\b(?:advt\.?|advertisement|notification)\s*(?:no\.?|number|#)\s*[:\-]?\s*([A-Z0-9]+(?:[\/_-][A-Z0-9]+)+)", " ".join(page_lines(html)), re.I)
             if adv and re.search(r"\d",adv.group(1)):
                 NOTICE_STATES.setdefault(url,{})["advertisement_number"]=adv.group(1)

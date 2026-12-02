@@ -7,6 +7,7 @@ source-specific adapter and is not attempted here.
 import re
 from datetime import datetime, timezone, timedelta, time
 from html.parser import HTMLParser
+from zoneinfo import ZoneInfo
 
 class PageText(HTMLParser):
     def __init__(self):
@@ -58,7 +59,7 @@ def deadline_fields(text, indian=False):
     """Date-only deadlines are retained through the stated calendar day."""
     text = " ".join(text.split())
     matches = []
-    for m in re.finditer(DEADLINE_LABEL+r"\s*(?:(?:is|on|:|–|-|up to|has been extended to|extended to|will be|shall be)\s*){0,3}\s*[\[(]?\s*("+DATE_PATTERN+r")", text, re.I):
+    for m in re.finditer(DEADLINE_LABEL+r"\s*(?:\([^)]{1,80}\))?\s*(?:(?:is|on|:|–|-|up to|has been extended to|extended to|will be|shall be)\s*){0,3}\s*[\[(]?\s*("+DATE_PATTERN+r")", text, re.I):
         raw=m.group(1)
         if not indian and re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}",raw):
             continue
@@ -73,6 +74,9 @@ def deadline_fields(text, indian=False):
         tail=text[end:end+70]
         clock=re.match(r"\s*(?:,|at|by|up to|\()?\s*(\d{1,2}):(\d{2})\s*(am|pm)?\s*(IST|UTC|GMT)\b",tail,re.I)
         zone=timezone(timedelta(hours=5,minutes=30)) if indian else timezone.utc
+        context=text[max(0,end-140):end]
+        if re.search(r"midnight geneva time",context,re.I):zone=ZoneInfo("Europe/Zurich")
+        elif re.search(r"midnight (?:\(?new york time\)?)",context,re.I):zone=ZoneInfo("America/New_York")
         cutoff=time(23,59,59)
         if clock:
             h,minute=int(clock[1]),int(clock[2])
@@ -86,7 +90,7 @@ def deadline_fields(text, indian=False):
     return {}
 
 def explicitly_closed(html):
-    return bool(re.search(r"\b(?:applications? (?:are|is|have been|has been) closed|application (?:portal|window|process) (?:is|has been) closed|no longer accepting applications|this advertisement (?:is|has been) withdrawn|last date (?:for applications? )?has expired)\b"," ".join(page_lines(html)),re.I))
+    return bool(re.search(r"\b(?:applications? (?:are|is|have been|has been) closed|application (?:portal|window|process) (?:is|has been) closed|no longer accepting applications|this job opening is no longer available|this vacancy is no longer available|this advertisement (?:is|has been) withdrawn|last date (?:for applications? )?has expired)\b"," ".join(page_lines(html)),re.I))
 
 def extract(html, indian=False):
     lines=page_lines(html)
