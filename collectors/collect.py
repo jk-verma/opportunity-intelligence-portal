@@ -97,6 +97,8 @@ def candidate_link(href, label, source):
     if not 15 <= len(label) <= 220:
         return None
     lower = label.casefold()
+    if re.search(r"interview schedule|announcement of seminar|shortlisted candidates|list of shortlisted|application form|result of recruitment",lower):
+        return None
     if source["category"] == "academic" and (ACADEMIC_EXCLUDE.search(label) or not ACADEMIC_TEACHING.search(label)):
         return None
     if lower in GENERIC_LABELS or lower.startswith(("http://", "https://", "/content/")):
