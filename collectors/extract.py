@@ -56,7 +56,7 @@ def deadline_fields(text, indian=False):
     """Date-only deadlines are retained through the stated calendar day."""
     text = " ".join(text.split())
     matches = []
-    for m in re.finditer(DEADLINE_LABEL+r"\s*(?:is|on|:|-|up to|has been extended to|extended to)?\s*("+DATE_PATTERN+r")", text, re.I):
+    for m in re.finditer(DEADLINE_LABEL+r"\s*(?:is|on|:|-|up to|has been extended to|extended to)?\s*[\[(]?\s*("+DATE_PATTERN+r")", text, re.I):
         raw=m.group(1)
         if not indian and re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}",raw):
             continue
