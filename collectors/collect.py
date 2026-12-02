@@ -140,6 +140,26 @@ def discover(source):
         candidate = candidate_link(href, label, source)
         if candidate:
             found[candidate["official_url"]] = candidate
+    if source.get("follow_recruitment"):
+        host=urlparse(page).hostname.removeprefix("www.")
+        visited={page.rstrip("/")}
+        for href,label in parser.links:
+            if not re.search(r"faculty|career|recruitment|vacanc|job|special recruitment",label,re.I):
+                continue
+            sub=urldefrag(urljoin(page,href))[0]
+            parsed=urlparse(sub)
+            if parsed.scheme!="https" or (parsed.hostname or "").removeprefix("www.")!=host or sub.rstrip("/") in visited or parsed.path.lower().endswith(DOCUMENT_SUFFIXES):
+                continue
+            if len(visited)>=5:break
+            visited.add(sub.rstrip("/"))
+            try:
+                if not permitted(sub):continue
+                child=Links()
+                child.feed(get(sub))
+                for h,l in child.links:
+                    candidate=candidate_link(urljoin(sub,h),l,{**source,"url":sub})
+                    if candidate:found[candidate["official_url"]]=candidate
+            except (HTTPError,URLError,TimeoutError,ValueError):continue
     candidates = list(found.values())[:40]
     indian = (urlparse(page).hostname or "").endswith(".in")
     for item in candidates:
