@@ -11,9 +11,13 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(result["published_at"],"2026-11-15")
     def test_deadline_not_invented(self):
         result=extract("<p>Last date to apply: 30 November 2026</p>")
-        self.assertNotIn("deadline_at",result)
+        self.assertEqual(result["deadline_at"],"2026-11-30T23:59:59+00:00")
+        self.assertNotIn("deadline_at",extract("<p>Published 30 November 2026</p>"))
     def test_ambiguous_date(self):
         self.assertIsNone(parse_date("11/12/2026"))
+        self.assertEqual(parse_date("11/12/2026",True),"2026-12-11")
+        self.assertEqual(extract("<p>Deadline : Dec 25, 2026</p>")["deadline_at"],"2026-12-25T23:59:59+00:00")
+        self.assertEqual(extract("<p>Last date: 11/12/2026</p>",True)["deadline_at"],"2026-12-11T23:59:59+05:30")
     def test_ignore_navigation(self):
         self.assertNotIn("eligibility",extract("<nav><p>Eligibility: menu item</p></nav>"))
 
