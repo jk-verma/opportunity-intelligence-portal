@@ -12,3 +12,5 @@
 
 /* Explicit five-column widths prevent auto-layout from expanding sparse cells. */
 .opportunity-table th:nth-child(1){width:47%}.opportunity-table th:nth-child(2){width:18%}.opportunity-table th:nth-child(3){width:12%}.opportunity-table th:nth-child(4){width:13%}.opportunity-table th:nth-child(5){width:10%}.opportunity-table td:nth-child(4){font-weight:650;font-variant-numeric:tabular-nums}.opportunity-table th,.opportunity-table td{padding:8px 7px}.opportunity-table td:nth-child(2),.opportunity-table td:nth-child(3){color:#46586c}
+
+.opportunity-table th:nth-child(1){width:32%}.opportunity-table th:nth-child(2){width:20%}.opportunity-table th:nth-child(3){width:10%}.opportunity-table th:nth-child(4){width:14%}.opportunity-table th:nth-child(5){width:10%}.opportunity-table th:nth-child(6){width:14%}.opportunity-table{min-width:850px}.opportunity-table select{width:100%;max-width:150px;font-size:.78rem;padding:5px;border:1px solid #b9cad9;border-radius:5px;margin:4px 0;background:white}.opportunity-table td button{font-size:.78rem;padding:5px 8px;display:block}
