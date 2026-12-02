@@ -80,7 +80,7 @@ function render(){
   if(view==='skipped'&&state!=='skipped')return false;
   if(view==='active'&&(state!=='not-applied'||noticeState(o)==='closed'))return false;
   if(view==='closed'&&noticeState(o)!=='closed')return false;
-  if(view==='active'&&(!academicTeachingRole(o)||!relevantToFocus(o)))return false;
+  if(view==='active'&&!r.manual&&(!academicTeachingRole(o)||!relevantToFocus(o)))return false;
   if(cat==='srd'?!isSRD(o):cat&&o.category!==cat)return false;
   if(q&&![o.title,organization(o),o.location,o.description,o.eligibility,o.qualifications,o.experience_required,o.pay_details].join(' ').toLowerCase().includes(q))return false;
   if(deadline==='active'&&noticeState(o)==='closed')return false;
@@ -113,6 +113,17 @@ function render(){
 }
 for(const id of ['search','category','deadline','sort','application-view'])$(id).addEventListener(id==='search'?'input':'change',render);
 for(const tab of document.querySelectorAll('[data-record-view]'))tab.addEventListener('click',()=>{$('application-view').value=tab.dataset.recordView;$('deadline').value='all';render();});
+$('manual-add').addEventListener('submit',e=>{
+ e.preventDefault();
+ const url=safeUrl($('manual-url').value.trim());if(!url){alert('Enter a valid HTTPS advertisement URL.');return;}
+ const key=canonicalNotice(url),existing=uniqueListings().find(o=>canonicalNotice(o.official_url)===key)||personal[key]?.snapshot;
+ const o=existing||{official_url:url,title:$('manual-title').value.trim(),organization_name:$('manual-org').value.trim(),category:$('manual-category').value,status:'pending'};
+ const state=$('manual-state').value;
+ $('application-view').value=state==='not-applied'?'all':state;
+ $('search').value='';$('category').value='';$('deadline').value='all';
+ saveRecord(o,{manual:true,removed:false,application:state});
+ $('manual-add').reset();$('manual-panel').open=false;
+});
 const refresh=$('refresh-results');
 if(refresh){refresh.addEventListener('click',async()=>{
  refresh.disabled=true;
