@@ -32,8 +32,10 @@ def page_lines(html):
 
 def parse_date(value, indian=False):
     """Only unambiguous YYYY-MM-DD or DD Month YYYY dates."""
-    value=value.strip().rstrip(" .")
-    formats=("%Y-%m-%d","%d %B %Y","%d %b %Y","%b %d, %Y","%B %d, %Y")
+    value=re.sub(r"(?<=\d)(?:st|nd|rd|th)\b","",value.strip().rstrip(" ."),flags=re.I)
+    value=re.sub(r"\s+"," ",value)
+    value=re.sub(r"\s*,\s*",", ",value)
+    formats=("%Y-%m-%d","%d %B %Y","%d %b %Y","%b %d, %Y","%B %d, %Y","%d %b, %Y","%d %B, %Y","%b %d %Y","%B %d %Y")
     if indian: formats+=("%d.%m.%Y","%d/%m/%Y","%d-%m-%Y")
     for fmt in formats:
         try:return datetime.strptime(value,fmt).date().isoformat()
@@ -50,13 +52,13 @@ def labeled_value(lines,labels,max_length=360):
     return None
 
 
-DATE_PATTERN = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})"
-DEADLINE_LABEL = r"(?:last date(?:\s+(?:for|of|to)\s+(?:submission|receipt|apply|application|registration)(?:\s+of\s+(?:online\s+)?applications?)?)?|application deadline|closing date|submission deadline|apply by|deadline for submission|deadline|extended (?:last date|deadline))"
+DATE_PATTERN = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9},?\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})"
+DEADLINE_LABEL = r"\b(?:last\s+date(?:\s+(?:for|of|to)\s+(?:submission|receipt|receiving|apply|applying|application|registration)(?:\s+(?:of|for)\s+(?:(?:online|completed|filled[- ]in)\s+)*applications?)?(?:\s+(?:online|applications?))?)?|application\s+(?:deadline|closing date|end date)|closing date(?:\s+for\s+(?:receipt of\s+)?applications?)?|submission deadline|apply (?:on or before|by|before)|deadline for (?:submission|applications?)|deadline|extended (?:last date|deadline)|applications? (?:must be|should be|are to be) (?:received|submitted) (?:on or before|by|before)|applications? (?:will be|are) accepted (?:until|up to|till)|(?:online )?application(?:s)? (?:closes?|ends?))"
 def deadline_fields(text, indian=False):
     """Date-only deadlines are retained through the stated calendar day."""
     text = " ".join(text.split())
     matches = []
-    for m in re.finditer(DEADLINE_LABEL+r"\s*(?:is|on|:|-|up to|has been extended to|extended to)?\s*[\[(]?\s*("+DATE_PATTERN+r")", text, re.I):
+    for m in re.finditer(DEADLINE_LABEL+r"\s*(?:(?:is|on|:|–|-|up to|has been extended to|extended to|will be|shall be)\s*){0,3}\s*[\[(]?\s*("+DATE_PATTERN+r")", text, re.I):
         raw=m.group(1)
         if not indian and re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}",raw):
             continue
