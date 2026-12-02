@@ -3316,5 +3316,917 @@
       "advisor"
     ],
     "follow_recruitment": true
+  },
+  {
+    "id": "cu-du",
+    "name": "University of Delhi",
+    "url": "https://www.du.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-jnu",
+    "name": "Jawaharlal Nehru University",
+    "url": "https://www.jnu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-ignou",
+    "name": "IGNOU",
+    "url": "https://www.ignou.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-jmi",
+    "name": "Jamia Millia Islamia",
+    "url": "https://www.jmi.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-sanskrit",
+    "name": "Central Sanskrit University",
+    "url": "https://www.sanskrit.nic.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-slbsrsv",
+    "name": "Shri Lal Bahadur Shastri National Sanskrit University",
+    "url": "https://www.slbsrsv.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-amu",
+    "name": "Aligarh Muslim University",
+    "url": "https://www.amu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-bhu",
+    "name": "Banaras Hindu University",
+    "url": "https://www.bhu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-bbau",
+    "name": "Babasaheb Bhimrao Ambedkar University",
+    "url": "https://www.bbau.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-allduniv",
+    "name": "University of Allahabad",
+    "url": "https://www.allduniv.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-pondiuni",
+    "name": "Pondicherry University",
+    "url": "https://www.pondiuni.edu.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-nagalanduniversity",
+    "name": "Nagaland University",
+    "url": "https://www.nagalanduniversity.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-manipuruniv",
+    "name": "Manipur University",
+    "url": "https://www.manipuruniv.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-mzu",
+    "name": "Mizoram University",
+    "url": "https://www.mzu.edu.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-nehu",
+    "name": "North Eastern Hill University",
+    "url": "https://www.nehu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-aus",
+    "name": "Assam University",
+    "url": "https://www.aus.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-tezu",
+    "name": "Tezpur University",
+    "url": "https://www.tezu.ernet.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-rgu",
+    "name": "Rajiv Gandhi University",
+    "url": "https://www.rgu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cus",
+    "name": "Sikkim University",
+    "url": "https://www.cus.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-tripurauniv",
+    "name": "Tripura University",
+    "url": "https://www.tripurauniv.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-visvabharti",
+    "name": "Visva Bharati",
+    "url": "https://www.visvabharti.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-hindivishwa",
+    "name": "Mahatma Gandhi Antarrashtriya Hindi Vishwavidyalaya",
+    "url": "https://www.hindivishwa.org/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-uohyd",
+    "name": "University of Hyderabad",
+    "url": "https://www.uohyd.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-efluniversity",
+    "name": "English and Foreign Languages University",
+    "url": "https://www.efluniversity.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-manuu",
+    "name": "Maulana Azad National Urdu University",
+    "url": "https://www.manuu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-igntu",
+    "name": "Indira Gandhi National Tribal University",
+    "url": "https://www.igntu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-dhsgsu",
+    "name": "Dr. Harisingh Gour Vishwavidyalaya",
+    "url": "https://www.dhsgsu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-hnbgu",
+    "name": "HNBG University",
+    "url": "https://www.hnbgu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cutn",
+    "name": "Central University of Tamil Nadu",
+    "url": "https://www.cutn.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-curaj",
+    "name": "Central University of Rajasthan",
+    "url": "https://www.curaj.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cuo",
+    "name": "Central University of Odisha",
+    "url": "https://www.cuo.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cuh",
+    "name": "Central University of Haryana",
+    "url": "https://www.cuh.org/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cukashmir",
+    "name": "Central University of Kashmir",
+    "url": "https://www.cukashmir.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cujammu",
+    "name": "Central University of Jammu",
+    "url": "https://www.cujammu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cuj",
+    "name": "Central University of Jharkhand",
+    "url": "https://www.cuj.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cuk",
+    "name": "Central University of Karnataka",
+    "url": "https://www.cuk.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cukerala",
+    "name": "Central University of Kerala",
+    "url": "https://www.cukerala.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-ggu",
+    "name": "Guru Ghasidas Vishwavidyalaya",
+    "url": "https://www.ggu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cup",
+    "name": "Central University of Punjab",
+    "url": "https://www.cup.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cug",
+    "name": "Central University of Gujarat",
+    "url": "https://www.cug.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cuhimachal",
+    "name": "Central University of Himachal Pradesh",
+    "url": "https://www.cuhimachal.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-mgcub",
+    "name": "Mahatma Gandhi Central University",
+    "url": "https://www.mgcub.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cusb",
+    "name": "Central University of South Bihar",
+    "url": "https://www.cusb.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-cuap",
+    "name": "Central University of Andhra Pradesh",
+    "url": "https://www.cuap.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-ctuap",
+    "name": "Central Tribal University of Andhra Pradesh",
+    "url": "https://www.ctuap.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-nsktu",
+    "name": "National Sanskrit University",
+    "url": "https://www.nsktu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-sindhucu",
+    "name": "Sindhu Central University",
+    "url": "https://www.sindhucu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
+  },
+  {
+    "id": "cu-ssctu",
+    "name": "Sammakka Sarakka Central Tribal University",
+    "url": "https://www.ssctu.ac.in/",
+    "category": "academic",
+    "include": [
+      "faculty",
+      "professor",
+      "teaching",
+      "recruitment",
+      "employment notice",
+      "advertisement",
+      "vacancy",
+      "special recruitment",
+      "backlog"
+    ],
+    "follow_recruitment": true,
+    "directory_reference": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/Citizen_Charter_HE_2025.pdf"
   }
 ]

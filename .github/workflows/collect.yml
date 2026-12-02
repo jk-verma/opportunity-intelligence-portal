@@ -97,7 +97,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pending-opportunities.json
+          git add pending-opportunities.json verified-opportunities.json
           if [ -f collection-health.json ]; then git add collection-health.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Refresh public pending advertisement snapshot [skip ci]"

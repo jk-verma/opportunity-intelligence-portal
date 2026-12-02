@@ -42,6 +42,7 @@ async function load(){
    const data=await response.json();verified=Array.isArray(data)?data:[];
   }catch(e){errors.push('Verified listings unavailable: '+e.message);}
  }else errors.push('Supabase is not configured');
+ if(errors.length){try{const snapshot=await fetch('verified-opportunities.json',{cache:'no-store'});if(snapshot.ok){const data=await snapshot.json();if(Array.isArray(data)){verified=data;errors.push('Using last published verified snapshot');}}}catch{}}
  try{
   const response=await fetch('pending-opportunities.json?v='+Date.now(),{cache:'no-store'});
   if(response.ok){const data=await response.json();pending=Array.isArray(data)?data:[];}
@@ -49,8 +50,9 @@ async function load(){
  }catch(e){errors.push('Discovered listings unavailable: '+e.message);}
  const sources=Object.values(scanHealth?.sources||{}),unavailable=sources.filter(x=>x.status==='unavailable'||x.status==='failed').length,partial=sources.filter(x=>x.status==='partial').length;
  renderSources();
+ const coverage=scanHealth?.configured_count?' · '+(scanHealth.processed_this_run??0)+'/'+scanHealth.configured_count+' sources processed in latest run':'';
  const last=scanHealth?.completed_at?new Date(scanHealth.completed_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):null;
- if($('scan-health'))$('scan-health').textContent=last?'Last collection: '+last+' IST · '+(sources.length-unavailable-partial)+' complete · '+partial+' partial · '+unavailable+' unavailable/failed':'Collection health not yet published';
+ if($('scan-health'))$('scan-health').textContent=last?'Last collection: '+last+' IST · '+(sources.length-unavailable-partial)+' complete · '+partial+' partial · '+unavailable+' unavailable/failed'+coverage:'Collection health not yet published';
  $('status').textContent=errors.length?errors.join(' · '):'Listings loaded from published collection. Verify every notice before applying.';
  render();return errors;
 }
