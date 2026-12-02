@@ -403,5 +403,81 @@
       "specialist",
       "consultant"
     ]
+  },
+  {
+    "id": "drdo-vacancies",
+    "name": "DRDO",
+    "category": "government",
+    "url": "https://drdo.gov.in/drdo/en/offerings/Vacancies",
+    "include": [
+      "scientist",
+      "director",
+      "deputation",
+      "recruitment",
+      "advertisement",
+      "research",
+      "proposal",
+      "fellowship",
+      "grant",
+      "technology",
+      "applications"
+    ]
+  },
+  {
+    "id": "isro-current",
+    "name": "ISRO",
+    "category": "government",
+    "url": "https://www.isro.gov.in/CurrentOpportunities.html",
+    "include": [
+      "scientist",
+      "director",
+      "deputation",
+      "recruitment",
+      "advertisement",
+      "research",
+      "proposal",
+      "fellowship",
+      "grant",
+      "technology",
+      "applications"
+    ]
+  },
+  {
+    "id": "icssr-announcements",
+    "name": "ICSSR",
+    "category": "research",
+    "url": "https://icssr.org/index.php/announcements?title=2026",
+    "include": [
+      "scientist",
+      "director",
+      "deputation",
+      "recruitment",
+      "advertisement",
+      "research",
+      "proposal",
+      "fellowship",
+      "grant",
+      "technology",
+      "applications"
+    ]
+  },
+  {
+    "id": "icssr-special",
+    "name": "ICSSR special research calls",
+    "category": "research",
+    "url": "https://icssr.org/node/213",
+    "include": [
+      "scientist",
+      "director",
+      "deputation",
+      "recruitment",
+      "advertisement",
+      "research",
+      "proposal",
+      "fellowship",
+      "grant",
+      "technology",
+      "applications"
+    ]
   }
 ]
