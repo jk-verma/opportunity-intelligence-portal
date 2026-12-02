@@ -16,7 +16,7 @@ FOCUS = re.compile(
     r"fintech|financial technology|enterprise systems|information security|"
     r"database|programming|python|analytics|digitalization|digitisation|digitization|"
     r"e.governance|digital public infrastructure|ict|it systems|ai/ml|"
-    r"operations research|optimization|optimisation)\b",re.I)
+    r"operations research|optimization|optimisation|cse|computer applications|computer engineering|software engineering|information science|information and communication technology|erp|enterprise resource planning|ai|ml|deep learning|natural language processing|computer vision|big data|data mining|decision sciences?|computational modeling|computational modelling|digital forensics|it strategy|technology policy|science and technology policy|digital innovation|information retrieval|human computer interaction|human-computer interaction|distributed systems|computer networks|educational technology|learning analytics|marketing analytics|financial analytics|business information systems|information systems management|digital business|information technology management|information and knowledge management)\b",re.I)
 SENIOR_SCIENTIFIC = re.compile(r"\b(deputation|scientist|scientific attache|scientific attaché|senior adviser|senior advisor|adviser|advisor|specialist|mission director|technical director|joint director|deputy director|policy lead|research officer|innovation lead|technology lead)\b",re.I)
 GENERAL_FACULTY = re.compile(r"\b(faculty|professor|lecturer|teaching)\b",re.I)
 UNRELATED = re.compile(
@@ -24,7 +24,7 @@ UNRELATED = re.compile(
     r"pharmacology|physiotherapy|anatomy|botany|zoology|geology|"
     r"civil engineering|mechanical engineering|chemical engineering|"
     r"literature|linguistics|history|archaeology|fine arts|music|"
-    r"physical education|sports coaching)\b",re.I)
+    r"physical education|sports coaching|marketing|economics|econometrics|finance|accounting|accountancy|human resource management|human resources|hrm|organizational behavior|organisational behaviour|organizational behaviour|consumer behavior|consumer behaviour|sales|hospitality|tourism|law|sociology|psychology)\b",re.I)
 
 def relevant(title,category,description="",qualifications="",eligibility=""):
     title=str(title or "")
