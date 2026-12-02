@@ -1353,5 +1353,205 @@
       "advertisement"
     ],
     "follow_recruitment": false
+  },
+  {
+    "id": "un-secretariat",
+    "name": "United Nations Secretariat",
+    "url": "https://careers.un.org/jobfeed?isPage=true",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "itu",
+    "name": "ITU",
+    "url": "https://jobs.itu.int/",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "unesco",
+    "name": "UNESCO",
+    "url": "https://careers.unesco.org/",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "unicef",
+    "name": "UNICEF",
+    "url": "https://jobs.unicef.org/",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "undp",
+    "name": "UNDP",
+    "url": "https://www.undp.org/careers",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "unops",
+    "name": "UNOPS",
+    "url": "https://jobs.unops.org/",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "ilo",
+    "name": "ILO",
+    "url": "https://jobs.ilo.org/",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "who",
+    "name": "WHO",
+    "url": "https://www.who.int/careers",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "fao",
+    "name": "FAO",
+    "url": "https://www.fao.org/employment/en/",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
+  },
+  {
+    "id": "wipo",
+    "name": "WIPO",
+    "url": "https://www.wipo.int/jobs/en/",
+    "category": "international",
+    "include": [
+      "information",
+      "digital",
+      "technology",
+      "data",
+      "knowledge",
+      "consultant",
+      "specialist",
+      "officer",
+      "analytics",
+      "research",
+      "ict"
+    ],
+    "follow_recruitment": true
   }
 ]
