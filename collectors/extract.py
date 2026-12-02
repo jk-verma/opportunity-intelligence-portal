@@ -30,10 +30,12 @@ def page_lines(html):
     p=PageText();p.feed(html)
     return [" ".join(line.split()) for line in "".join(p.parts).splitlines() if line.strip()]
 
-def parse_date(value):
+def parse_date(value, indian=False):
     """Only unambiguous YYYY-MM-DD or DD Month YYYY dates."""
     value=value.strip().rstrip(" .")
-    for fmt in ("%Y-%m-%d","%d %B %Y","%d %b %Y","%d.%m.%Y","%d/%m/%Y","%d-%m-%Y"):
+    formats=("%Y-%m-%d","%d %B %Y","%d %b %Y","%b %d, %Y","%B %d, %Y")
+    if indian: formats+=("%d.%m.%Y","%d/%m/%Y","%d-%m-%Y")
+    for fmt in formats:
         try:return datetime.strptime(value,fmt).date().isoformat()
         except ValueError:pass
     return None
@@ -48,8 +50,8 @@ def labeled_value(lines,labels,max_length=360):
     return None
 
 
-DATE_PATTERN = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})"
-DEADLINE_LABEL = r"(?:last date(?:\s+(?:for|of|to)\s+(?:submission|receipt|apply|application|registration)(?:\s+of\s+(?:online\s+)?applications?)?)?|application deadline|closing date|submission deadline|apply by|deadline for submission|extended (?:last date|deadline))"
+DATE_PATTERN = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})"
+DEADLINE_LABEL = r"(?:last date(?:\s+(?:for|of|to)\s+(?:submission|receipt|apply|application|registration)(?:\s+of\s+(?:online\s+)?applications?)?)?|application deadline|closing date|submission deadline|apply by|deadline for submission|deadline|extended (?:last date|deadline))"
 def deadline_fields(text, indian=False):
     """Date-only deadlines are retained through the stated calendar day."""
     text = " ".join(text.split())
@@ -58,7 +60,7 @@ def deadline_fields(text, indian=False):
         raw=m.group(1)
         if not indian and re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}",raw):
             continue
-        parsed=parse_date(raw)
+        parsed=parse_date(raw, indian)
         if parsed:matches.append((parsed,m.end()))
     if matches:
         day,end=max(matches)
@@ -87,15 +89,15 @@ def extract(html, indian=False):
         "eligibility":("Eligibility","Eligibility criteria"),
         "qualifications":("Qualifications","Essential qualifications","Educational qualification","Educational qualifications","Minimum qualifications","Qualification"),
         "experience_required":("Experience required","Minimum experience","Experience"),
-        "pay_details":("Pay scale","Pay level","Salary","Remuneration","Pay matrix","Scale of pay","Compensation"),
-        "location":("Job location","Place of posting","Location"),
+        "pay_details":("Pay scale","Pay level","Salary","Remuneration","Pay matrix","Scale of pay","Compensation","Category and Level"),
+        "location":("Job location","Place of posting","Location","Duty Station"),
     }
     for field,labels in mappings.items():
         value=labeled_value(lines,labels)
         if value:data[field]=value
-    published=labeled_value(lines,("Publication date","Date of publication","Advertisement date"),50)
+    published=labeled_value(lines,("Publication date","Date of publication","Advertisement date","Date posted"),50)
     if published:
-        parsed=parse_date(published)
+        parsed=parse_date(published, indian)
         if parsed:data["published_at"]=parsed
     data.update(deadline_fields(" ".join(lines), indian))
     return data
